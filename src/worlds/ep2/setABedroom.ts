@@ -148,16 +148,38 @@ export function buildSetABedroom(): SetABedroomRig {
     b.position.set(bx, bh / 2, bz);
     skyline.add(b);
 
-    // Glowing city billboard on select towers (flickers off in dark cold open!)
+    // Lit apartment window grid on every skyline tower (replaces blank placeholder boxes!)
+    const litWinMat = new THREE.MeshStandardMaterial({
+      color: "#fef08a",
+      emissive: "#f59e0b",
+      emissiveIntensity: 0.75,
+      roughness: 0.35,
+    });
+    const cols = 3;
+    const rows = Math.max(3, Math.floor(bh * 0.75));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((idx * 7 + r * 3 + c * 5) % 4 === 0) continue; // natural irregular lit pattern
+        const wPane = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.36), litWinMat);
+        wPane.position.set(
+          bx - bw * 0.28 + c * (bw * 0.28),
+          0.95 + r * 0.72,
+          bz + 1.02
+        );
+        skyline.add(wPane);
+      }
+    }
+
+    // Subtle skyline billboard on select towers (flickers off in dark cold open!)
     if (idx === 1 || idx === 3) {
       const bbMat = new THREE.MeshStandardMaterial({
         color: idx === 1 ? "#38bdf8" : "#f472b6",
         emissive: idx === 1 ? "#0284c7" : "#db2777",
-        emissiveIntensity: 1.4,
-        roughness: 0.3,
+        emissiveIntensity: 0.65,
+        roughness: 0.35,
       });
-      const bb = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 0.08), bbMat);
-      bb.position.set(bx, bh * 0.68, bz + 1.04);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.68, 0.08), bbMat);
+      bb.position.set(bx, bh * 0.78, bz + 1.04);
       skyline.add(bb);
       billboardMats.push(bbMat);
     }
@@ -192,6 +214,35 @@ export function buildSetABedroom(): SetABedroomRig {
   pillow.position.set(0, 0.76, -0.82);
   bed.add(bedFrame, headboard, mattress, duvet, pillow);
   root.add(bed);
+
+  // Diorama Wall Clutter (reference6 anti-bare-wall law!): Framed Bauhaus Poster + Fairy Lights!
+  const posterFrame = createStylizedMesh(new THREE.BoxGeometry(0.06, 1.05, 0.82), darkWoodMat, { outline: 0.004 });
+  posterFrame.position.set(-4.06, 2.25, -1.25);
+  const posterCanvas = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.94), clayMat("#f8f5ef", { roughness: 0.85 }));
+  posterCanvas.rotation.y = Math.PI / 2;
+  posterCanvas.position.set(-4.02, 2.25, -1.25);
+  const posterCircle = new THREE.Mesh(new THREE.CircleGeometry(0.20, 20), clayMat("#f59e0b", { roughness: 0.8 }));
+  posterCircle.rotation.y = Math.PI / 2;
+  posterCircle.position.set(-4.01, 2.42, -1.32);
+  const posterTri = new THREE.Mesh(new THREE.CircleGeometry(0.22, 3), clayMat("#10b981", { roughness: 0.8 }));
+  posterTri.rotation.y = Math.PI / 2;
+  posterTri.position.set(-4.01, 2.02, -1.14);
+  root.add(posterFrame, posterCanvas, posterCircle, posterTri);
+
+  // Warm draped fairy-light bulbs above the headboard & back wall!
+  const bulbMat = new THREE.MeshStandardMaterial({
+    color: "#fff7db",
+    emissive: "#fbbf24",
+    emissiveIntensity: 1.45,
+    roughness: 0.2,
+  });
+  for (let i = 0; i < 8; i++) {
+    const fz = -2.4 + i * 0.42;
+    const fy = 2.95 - Math.sin((i / 7) * Math.PI) * 0.24;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), bulbMat);
+    bulb.position.set(-4.02, fy, fz);
+    root.add(bulb);
+  }
 
   // Nightstand + Warm Bedside Lamp (Act 4 Cozy Glow!)
   const nightstand = new THREE.Group();
@@ -329,22 +380,34 @@ export function buildSetABedroom(): SetABedroomRig {
   sinkDroplet.scale.set(0.85, 1.35, 0.85);
   sinkDroplet.position.set(0.08, 1.24, -0.35);
 
-  // Chunky Shampoo Bottle (hilarious bathroom-reading beat prop!)
+  // Chunky Shampoo Bottle (tucked cleanly back by the sink so it NEVER photo-bombs the AM 1040 radio!)
   const shampoo = createStylizedMesh(
-    new THREE.CylinderGeometry(0.085, 0.095, 0.32, 14),
+    new THREE.CylinderGeometry(0.075, 0.085, 0.28, 14),
     clayMat("#38a89d", { roughness: 0.42 }),
     { outline: 0.004 }
   );
-  shampoo.position.set(-0.12, 1.16, 0.55);
+  shampoo.position.set(0.24, 1.14, -0.88);
   const shLabel = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.14, 0.18),
+    new THREE.PlaneGeometry(0.12, 0.16),
     new THREE.MeshStandardMaterial({
       map: createSignTexture("SHAMPOO", "INGREDIENTS", { bg: "#ffffff", fg: "#0f766e", accent: "#334155" }),
       roughness: 0.6,
     })
   );
   shLabel.rotation.y = -Math.PI / 2;
-  shLabel.position.set(-0.218, 1.16, 0.55);
+  shLabel.position.set(0.155, 1.14, -0.88);
+
+  // Survival Supplies beside the Emergency Radio: Chunky Yellow Flashlight + 2 AA Batteries!
+  const flashlight = new THREE.Group();
+  flashlight.position.set(-0.14, 1.04, 0.44);
+  flashlight.rotation.y = 0.45;
+  const flBody = createStylizedMesh(new THREE.CylinderGeometry(0.036, 0.034, 0.22, 12), clayMat("#eab308"), { outline: 0.003 });
+  flBody.rotation.z = Math.PI / 2;
+  const flHead = createStylizedMesh(new THREE.CylinderGeometry(0.052, 0.038, 0.06, 12), clayMat("#1e293b"), { outline: 0.003 });
+  flHead.rotation.z = Math.PI / 2;
+  flHead.position.x = -0.13;
+  flashlight.add(flBody, flHead);
+  counter.add(flashlight);
 
   // Vintage Battery-Powered Portable Radio (detailed speaker grille, glowing AM/FM dial & silver knobs!)
   const radio = new THREE.Group();
@@ -406,9 +469,10 @@ export function buildSetABedroom(): SetABedroomRig {
   const setMood = (mood: SetAMood) => {
     currentMood = mood;
     if (mood === "dark_coldopen") {
-      lampLight.intensity = 0.0;
-      lampShadeMat.emissiveIntensity = 0.02;
-      tvMat.emissiveIntensity = 0.95;
+      // Soft warm bedside lamp accent + indigo night chiaroscuro (zero crushed black!)
+      lampLight.intensity = 0.55;
+      lampShadeMat.emissiveIntensity = 0.45;
+      tvMat.emissiveIntensity = 0.85;
       billboardMats.forEach((m) => (m.emissiveIntensity = 0.25));
     } else if (mood === "morning_day") {
       lampLight.intensity = 0.15;

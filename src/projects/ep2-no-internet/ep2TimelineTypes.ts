@@ -21,6 +21,8 @@ export interface CameraKeyframe {
   pos: [number, number, number];
   look: [number, number, number];
   fov?: number;
+  /** Optional explicit depth-of-field focus distance for animated rack-focus pulls! */
+  focusDist?: number;
   /** Depth-of-field bokeh aperture (0 = crisp wide, 0.0024-0.0032 = creamy close-up bokeh!) */
   aperture?: number;
   maxblur?: number;

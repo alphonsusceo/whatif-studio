@@ -46,6 +46,7 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
   pos: THREE.Vector3;
   look: THREE.Vector3;
   fov: number;
+  focusDist?: number;
   aperture: number;
   maxblur: number;
   phoneInsert?: PhoneInsertMode;
@@ -123,6 +124,10 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
           lerp(a.look[2], b.look[2], u)
         ),
         fov: lerp(a.fov ?? 44, b.fov ?? 44, u),
+        focusDist:
+          a.focusDist !== undefined && b.focusDist !== undefined
+            ? lerp(a.focusDist, b.focusDist, u)
+            : a.focusDist,
         aperture: lerp(a.aperture ?? 0, b.aperture ?? 0, u),
         maxblur: lerp(a.maxblur ?? 0.01, b.maxblur ?? 0.01, u),
         phoneInsert: a.phoneInsert,
@@ -330,18 +335,19 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     // 2. Apply Cinematic Lighting Mood
     const mood: Ep2MoodId = activeScene.mood;
     if (mood === "dark_coldopen") {
-      scene.background = new THREE.Color("#070a15");
-      (scene.fog as THREE.FogExp2).color.set("#070a15");
-      (scene.fog as THREE.FogExp2).density = 0.022;
-      hemi.color.set("#283a6e");
-      hemi.groundColor.set("#05060d");
-      hemi.intensity = 0.18;
-      keyLight.color.set("#5e88cc");
-      keyLight.intensity = 0.22;
-      rimLight.color.set("#77a8ff");
-      rimLight.intensity = 0.92;
-      engine.attachEnvironment(scene, 0.06);
-      engine.setExposure(0.88);
+      // Reference6-calibrated midnight bedroom: moody indigo chiaroscuro without crushing YAVG < 60!
+      scene.background = new THREE.Color("#131a30");
+      (scene.fog as THREE.FogExp2).color.set("#131a30");
+      (scene.fog as THREE.FogExp2).density = 0.015;
+      hemi.color.set("#6a84bf");
+      hemi.groundColor.set("#1a1e33");
+      hemi.intensity = 0.48;
+      keyLight.color.set("#9ec0f2");
+      keyLight.intensity = 0.62;
+      rimLight.color.set("#a8c8ff");
+      rimLight.intensity = 0.95;
+      engine.attachEnvironment(scene, 0.14);
+      engine.setExposure(0.94);
       h.setA?.setMood("dark_coldopen");
     } else if (mood === "warm_night") {
       scene.background = new THREE.Color("#1a1529");
@@ -358,19 +364,20 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
       engine.setExposure(0.90);
       h.setA?.setMood("warm_night_twist");
     } else if (mood === "chaos_overcast") {
-      scene.background = new THREE.Color("#8b9bb3");
-      (scene.fog as THREE.FogExp2).color.set("#8b9bb3");
-      (scene.fog as THREE.FogExp2).density = 0.012;
-      hemi.color.set("#d8e2f0");
-      hemi.groundColor.set("#4a5568");
-      hemi.intensity = 0.68;
-      keyLight.color.set("#e2e8f0");
-      keyLight.intensity = 1.15;
-      rimLight.color.set("#94a3b8");
-      rimLight.intensity = 0.45;
-      engine.attachEnvironment(scene, 0.22);
-      engine.setExposure(0.86);
-      h.setB?.setMood("chaos_overcast");
+      // Warm 9 AM storybook directional sunlight + pastel lavender-blue shadow fill (no sterile flat grey!)
+      scene.background = new THREE.Color("#a8c7e8");
+      (scene.fog as THREE.FogExp2).color.set("#b6d0ec");
+      (scene.fog as THREE.FogExp2).density = 0.009;
+      hemi.color.set("#eef4ff");
+      hemi.groundColor.set("#6b7999");
+      hemi.intensity = 0.72;
+      keyLight.color.set("#fff0d4");
+      keyLight.intensity = 1.48;
+      rimLight.color.set("#c8deff");
+      rimLight.intensity = 0.55;
+      engine.attachEnvironment(scene, 0.24);
+      engine.setExposure(0.90);
+      h.setB?.setMood("sunny_afternoon");
     } else if (mood === "evening_neon") {
       scene.background = new THREE.Color("#141933");
       (scene.fog as THREE.FogExp2).color.set("#141933");
@@ -449,22 +456,36 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
 
     applyHeroPose(hero, pose, t);
 
-    const showPhone = Boolean(cue.holdPhone) || pose === "phone_glow" || pose === "panic_burst";
+    const showPhone =
+      Boolean(cue.holdPhone) ||
+      pose === "phone_glow" ||
+      pose === "sit_bed_scroll" ||
+      pose === "sit_bed_shock" ||
+      pose === "jolt_stand" ||
+      pose === "panic_spin_scan" ||
+      pose === "reach_ceiling" ||
+      pose === "tap_phone_pay" ||
+      pose === "panic_burst";
     propsKit.phoneGroup.visible = showPhone;
     propsKit.cashEnvelopeGroup.visible = pose === "cash_envelope";
     propsKit.bookGroup.visible = pose === "reading_book";
     propsKit.setPhoneScreen(pose === "panic_burst" ? "notifications" : "no_service");
-    propsKit.phoneLight.intensity = showPhone ? (mood === "dark_coldopen" || mood === "warm_night" ? 0.42 : 0.22) : 0;
+    // Controlled soft cyan phone fill (0.18 in dark mode = zero #FFFFFF chest/chin blowout!)
+    propsKit.phoneLight.intensity = showPhone ? (mood === "dark_coldopen" || mood === "warm_night" ? 0.18 : 0.10) : 0;
 
-    // Natural auto-blink + expressive lip-sync
-    const blinkCycle = t % 4.1;
-    const blink = blinkCycle > 3.92 ? Math.sin(((blinkCycle - 3.92) / 0.18) * Math.PI) : 0;
+    // Natural auto-blink + subtle alive eye-darts + expressive lip-sync
+    const blinkCycle = t % 3.8;
+    const blink = blinkCycle > 3.63 ? Math.sin(((blinkCycle - 3.63) / 0.17) * Math.PI) : 0;
     const talk = cue.talk ? Math.max(0, Math.sin(t * 15) * 0.55 + Math.sin(t * 23) * 0.35 + 0.12) : 0;
+    const lookX = Math.sin(t * 1.45) * 0.28 + Math.sin(t * 3.1) * 0.14;
+    const lookY = pose === "sit_bed_scroll" || pose === "sit_bed_shock" ? 0.25 : Math.cos(t * 1.1) * 0.12;
     hero.face.update({
       expression: cue.expr,
       eyeStyle: "sclera",
       blink,
       talk,
+      lookX,
+      lookY,
       time: t,
     });
 
@@ -482,7 +503,7 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
 
     const dof: DoFConfig = {
       enabled: camState.aperture > 0.0001,
-      focus: camera.position.distanceTo(camState.look),
+      focus: camState.focusDist ?? camera.position.distanceTo(camState.look),
       aperture: camState.aperture,
       maxblur: camState.maxblur,
     };
@@ -555,19 +576,40 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
               <div style={{ textAlign: "center", marginTop: -24 }}>
                 <div style={{ fontSize: 16, letterSpacing: "0.14em", color: "#94a3b8", fontWeight: 600 }}>TUESDAY, OCT 14</div>
                 <div style={{ fontSize: 82, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "#e0f2fe" }}>7:02</div>
+                {/* Animated Signal Bars Dropping 4 -> 2 -> 0! */}
+                <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 6, height: 28, marginTop: 14 }}>
+                  {[10, 16, 22, 28].map((bh, idx) => {
+                    const activeBars = insT < 0.45 ? 4 : insT < 0.85 ? 2 : insT < 1.15 ? 1 : 0;
+                    const lit = idx < activeBars;
+                    return (
+                      <div
+                        key={bh}
+                        style={{
+                          width: 9,
+                          height: bh,
+                          borderRadius: 3,
+                          backgroundColor: lit ? "#38bdf8" : "rgba(148,163,184,0.22)",
+                        }}
+                      />
+                    );
+                  })}
+                </div>
                 <div
                   style={{
-                    marginTop: 34,
+                    marginTop: 20,
                     padding: "18px 16px",
                     borderRadius: 20,
-                    background: "rgba(220, 38, 38, 0.22)",
-                    border: "2px solid rgba(248, 113, 113, 0.85)",
-                    boxShadow: "0 0 28px rgba(239, 68, 68, 0.35)",
+                    background: insT >= 1.0 ? "rgba(220, 38, 38, 0.24)" : "rgba(51, 65, 85, 0.35)",
+                    border: insT >= 1.0 ? "2px solid rgba(248, 113, 113, 0.9)" : "2px solid rgba(148, 163, 184, 0.45)",
+                    boxShadow: insT >= 1.0 ? "0 0 28px rgba(239, 68, 68, 0.35)" : "none",
+                    transform: insT >= 1.0 && insT < 1.35 ? `scale(${1 + Math.sin((insT - 1.0) * 18) * 0.04})` : "none",
                   }}
                 >
-                  <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "0.08em", color: "#ffffff" }}>NO SERVICE</div>
-                  <div style={{ fontSize: 14, marginTop: 6, color: "#fecaca", fontWeight: 600 }}>
-                    {insT < 1.2 ? "No Loading Circle • 0 Bars" : "Cellular & Wi-Fi Unreachable"}
+                  <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "0.08em", color: "#ffffff" }}>
+                    {insT < 1.0 ? "SEARCHING..." : "NO SERVICE"}
+                  </div>
+                  <div style={{ fontSize: 14, marginTop: 6, color: insT < 1.0 ? "#cbd5e1" : "#fecaca", fontWeight: 600 }}>
+                    {insT < 1.0 ? "Connecting to 5G / Wi-Fi..." : "0 Bars • Cellular & Wi-Fi Unreachable"}
                   </div>
                 </div>
               </div>
@@ -624,21 +666,40 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
 
             {phoneInsert === "call_failed" && (
               <div style={{ textAlign: "center", marginTop: -16 }}>
-                <div style={{ fontSize: 15, color: "#94a3b8", fontWeight: 600 }}>CALLING...</div>
+                <div style={{ fontSize: 15, color: insT < 0.95 ? "#38bdf8" : "#f87171", fontWeight: 700, letterSpacing: "0.1em" }}>
+                  {insT < 0.95 ? "DIALING..." : "DISCONNECTED"}
+                </div>
                 <div style={{ fontSize: 26, fontWeight: 800, marginTop: 6, color: "#f8fafc" }}>Internet Provider</div>
                 <div style={{ fontSize: 16, color: "#94a3b8", marginTop: 4 }}>1-800-NET-HELP</div>
-                <div
-                  style={{
-                    marginTop: 46,
-                    padding: "18px 16px",
-                    borderRadius: 18,
-                    background: "rgba(220, 38, 38, 0.26)",
-                    border: "2px solid #ef4444",
-                  }}
-                >
-                  <div style={{ fontSize: 24, fontWeight: 900, color: "#ffffff" }}>CALL FAILED</div>
-                  <div style={{ fontSize: 14, color: "#fecaca", marginTop: 6 }}>No Carrier Line Detected</div>
-                </div>
+                {insT < 0.95 ? (
+                  <div
+                    style={{
+                      marginTop: 48,
+                      padding: "16px 16px",
+                      borderRadius: 18,
+                      background: "rgba(56, 189, 248, 0.16)",
+                      border: "2px solid rgba(56, 189, 248, 0.7)",
+                    }}
+                  >
+                    <div style={{ fontSize: 22, fontWeight: 800, color: "#e0f2fe" }}>CALLING...</div>
+                    <div style={{ fontSize: 14, color: "#bae6fd", marginTop: 6 }}>Waiting for carrier signal</div>
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      marginTop: 46,
+                      padding: "18px 16px",
+                      borderRadius: 18,
+                      background: "rgba(220, 38, 38, 0.28)",
+                      border: "2px solid #ef4444",
+                      boxShadow: "0 0 28px rgba(239, 68, 68, 0.4)",
+                      transform: `scale(${1 + Math.sin((insT - 0.95) * 14) * 0.03})`,
+                    }}
+                  >
+                    <div style={{ fontSize: 24, fontWeight: 900, color: "#ffffff" }}>CALL FAILED</div>
+                    <div style={{ fontSize: 14, color: "#fecaca", marginTop: 6 }}>No Carrier Line Detected</div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -828,9 +889,9 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
         </div>
       )}
 
-      {/* 2.35:1 Film Letterbox Bars */}
-      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "5.2%", backgroundColor: "#050508" }} />
-      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "5.2%", backgroundColor: "#050508" }} />
+      {/* 2.03:1 Univisium Film Letterbox Bars (exact reference6.mp4 6.2% measured framing!) */}
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "6.2%", backgroundColor: "#050508" }} />
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "6.2%", backgroundColor: "#050508" }} />
 
       {/* Optional Chapter Time-Jump Title Card */}
       {showChapter && (

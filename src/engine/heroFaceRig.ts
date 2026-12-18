@@ -7,6 +7,10 @@ export type HeroExpression =
   | "thinking"
   | "shocked"
   | "panicked"
+  | "panic_wavy"
+  | "strain"
+  | "joy_laugh"
+  | "hurt_vulnerable"
   | "worried"
   | "exhausted"
   | "relieved"
@@ -72,9 +76,16 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
     const eyeSpacing = 122;
     const eyeY = cy - 18;
 
-    // 2. Soft optional cheek blush
-    if (state.blush || state.expression === "happy" || state.expression === "relieved") {
-      const alpha = state.expression === "relieved" ? 0.24 : 0.16;
+    // 2. Soft optional cheek blush (reference6: rosy ovals on panic_wavy, happy, relieved, joy_laugh!)
+    if (
+      state.blush ||
+      state.expression === "happy" ||
+      state.expression === "relieved" ||
+      state.expression === "panic_wavy" ||
+      state.expression === "joy_laugh"
+    ) {
+      const alpha =
+        state.expression === "panic_wavy" ? 0.30 : state.expression === "relieved" || state.expression === "joy_laugh" ? 0.24 : 0.16;
       const drawBlush = (bx: number) => {
         const grad = ctx.createRadialGradient(bx, cy + 72, 6, bx, cy + 72, 62);
         grad.addColorStop(0, `rgba(238, 126, 114, ${alpha})`);
@@ -108,13 +119,34 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
       ctx.save();
       ctx.translate(ex, eyeY);
 
-      // Closed happy arcs (relieved) or blinking
-      if (state.expression === "relieved") {
+      // Closed happy arcs (relieved / joy_laugh) or strain (> <) or blinking
+      if (state.expression === "relieved" || state.expression === "joy_laugh") {
         ctx.strokeStyle = ink;
-        ctx.lineWidth = 13;
+        ctx.lineWidth = 14;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(0, 14, 42, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.arc(0, 14, 44, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (state.expression === "strain") {
+        // Squeezed > < effort/cringe eyes (reference6 stairwell gag!)
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        if (side === -1) {
+          ctx.moveTo(-36, -26);
+          ctx.lineTo(26, 0);
+          ctx.lineTo(-36, 26);
+        } else {
+          ctx.moveTo(36, -26);
+          ctx.lineTo(-26, 0);
+          ctx.lineTo(36, 26);
+        }
         ctx.stroke();
         ctx.restore();
         return;
@@ -157,15 +189,15 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
           rx = 56;
           ry = 62 * openFactor;
           pupilScale = 0.56;
-        } else if (state.expression === "panicked") {
+        } else if (state.expression === "panicked" || state.expression === "panic_wavy") {
           rx = 58;
           ry = 64 * openFactor;
-          pupilScale = 0.46;
-        } else if (state.expression === "worried") {
+          pupilScale = 0.48;
+        } else if (state.expression === "worried" || state.expression === "hurt_vulnerable") {
           rx = 48;
           ry = 50 * openFactor;
-          lidDrop = 0.12;
-          lidTilt = side * 0.16;
+          lidDrop = state.expression === "hurt_vulnerable" ? 0.26 : 0.12;
+          lidTilt = side * 0.18;
         } else if (state.expression === "happy") {
           rx = 48;
           ry = 50 * openFactor;
@@ -349,24 +381,28 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
         by += 18;
         tilt = -side * 0.28;
         arch = 4;
-      } else if (state.expression === "worried") {
-        by -= 10;
-        tilt = side * 0.30;
-        arch = -8;
+      } else if (state.expression === "worried" || state.expression === "hurt_vulnerable") {
+        by -= 12;
+        tilt = side * (state.expression === "hurt_vulnerable" ? 0.36 : 0.30);
+        arch = -10;
       } else if (state.expression === "shocked") {
         by -= 36;
         arch = -22;
-      } else if (state.expression === "panicked") {
+      } else if (state.expression === "panicked" || state.expression === "panic_wavy") {
         by -= 32;
-        tilt = side * 0.26;
+        tilt = side * 0.28;
         arch = -18;
+      } else if (state.expression === "strain") {
+        by += 10;
+        tilt = -side * 0.24;
+        arch = 6;
       } else if (state.expression === "exhausted") {
         by += 14;
         tilt = side * 0.08;
         arch = 2;
-      } else if (state.expression === "relieved" || state.expression === "happy") {
-        by -= 14;
-        arch = -16;
+      } else if (state.expression === "relieved" || state.expression === "happy" || state.expression === "joy_laugh") {
+        by -= 16;
+        arch = -18;
       }
 
       ctx.save();
@@ -395,8 +431,8 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
       ctx.stroke();
     }
 
-    // Animated blue comic sweat drop on temple when panicked!
-    if (state.expression === "panicked") {
+    // Animated blue comic sweat drop on temple when panicked or panic_wavy!
+    if (state.expression === "panicked" || state.expression === "panic_wavy") {
       const dropY = eyeY - 68 + ((time * 26) % 28);
       const dropX = cx + 215;
       ctx.save();
@@ -465,7 +501,7 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
       ctx.moveTo(cx + 52, my - 26);
       ctx.quadraticCurveTo(cx + 68, my - 18, cx + 64, my - 6);
       ctx.stroke();
-    } else if (state.expression === "happy") {
+    } else if (state.expression === "happy" || state.expression === "joy_laugh") {
       // Cheerful open D-smile!
       const mw = 54;
       const mh = 34;
@@ -513,9 +549,18 @@ export function createHeroFaceRig(skinColor = "#f1eee8"): HeroFaceRig {
       ctx.moveTo(cx - 38, my + 8);
       ctx.lineTo(cx + 38, my + 6);
       ctx.stroke();
-    } else if (state.expression === "worried" || state.expression === "glare") {
+    } else if (state.expression === "worried" || state.expression === "glare" || state.expression === "hurt_vulnerable") {
       ctx.beginPath();
       ctx.arc(cx, my + 34, 38, 1.2 * Math.PI, 1.8 * Math.PI);
+      ctx.stroke();
+    } else if (state.expression === "panic_wavy" || state.expression === "strain") {
+      // Iconic reference6 wavy horizontal squiggle mouth (~) for relatable panic & overwhelm!
+      const jitter = Math.sin(time * 24) * 2.5;
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(cx - 56, my + 10 + jitter);
+      ctx.bezierCurveTo(cx - 34, my - 14 - jitter, cx - 12, my + 28 + jitter, cx, my + 8);
+      ctx.bezierCurveTo(cx + 12, my - 12 - jitter, cx + 34, my + 28 + jitter, cx + 56, my + 8 - jitter);
       ctx.stroke();
     } else if (state.expression === "shocked") {
       // Open shocked O-mouth with dark interior

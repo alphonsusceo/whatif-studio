@@ -14,6 +14,16 @@ export type HeroLegStyle = "joggers" | "classic_white";
 export type HeroPosePreset =
   | "idle"
   | "phone_glow"
+  | "sit_bed_scroll"
+  | "sit_bed_shock"
+  | "jolt_stand"
+  | "panic_spin_scan"
+  | "reach_ceiling"
+  | "tap_phone_pay"
+  | "pat_pockets"
+  | "lean_listen"
+  | "slump_defeated"
+  | "determined_chin_up"
   | "walk"
   | "shrug"
   | "cash_envelope"
@@ -617,13 +627,126 @@ export function applyHeroPose(
     hero.rightElbow.rotation.set(-0.14, 0, -0.06);
     hero.head.rotation.y = Math.sin(t * 0.65) * 0.07;
   } else if (pose === "phone_glow") {
-    // Classic dark bedroom phone-checking stance (phone held slightly forward so face glow is crisp!)
-    hero.torso.rotation.x = 0.05;
-    hero.head.rotation.x = 0.16 + Math.sin(t * 1.8) * 0.025;
-    hero.rightShoulder.rotation.set(-0.88, -0.16, 0.10);
+    // Active phone checking (micro-taps + subtle weight shift — never frozen!)
+    const tap = Math.sin(t * 7.5) * 0.04;
+    hero.torso.rotation.x = 0.06 + breathe * 0.012;
+    hero.torso.rotation.z = Math.sin(t * 1.1) * 0.025;
+    hero.head.rotation.x = 0.16 + Math.sin(t * 2.2) * 0.035;
+    hero.head.rotation.y = Math.sin(t * 1.3) * 0.08;
+    hero.rightShoulder.rotation.set(-0.88 + tap, -0.16, 0.14);
+    hero.rightElbow.rotation.set(-0.76, 0, 0);
+    hero.leftShoulder.rotation.set(-0.28, 0.14, -0.18);
+    hero.leftElbow.rotation.set(-0.55 + tap * 1.4, 0, 0);
+  } else if (pose === "sit_bed_scroll") {
+    // Seated relaxed on edge of bed scrolling phone!
+    hero.hips.position.y = 0.56 + breathe * 0.006;
+    hero.leftHip.rotation.x = -1.35;
+    hero.rightHip.rotation.x = -1.35;
+    hero.leftKnee.rotation.x = 1.35;
+    hero.rightKnee.rotation.x = 1.35;
+    hero.torso.rotation.x = 0.14 + breathe * 0.015;
+    hero.head.rotation.x = 0.24 + Math.sin(t * 1.6) * 0.03;
+    hero.head.rotation.y = Math.sin(t * 0.9) * 0.06;
+    const scroll = Math.sin(t * 5.2) * 0.035;
+    hero.rightShoulder.rotation.set(-0.78 + scroll, -0.18, 0.14);
+    hero.rightElbow.rotation.set(-0.85, 0, 0);
+    hero.leftShoulder.rotation.set(-0.62, 0.22, -0.16);
+    hero.leftElbow.rotation.set(-0.88 - scroll, 0, 0);
+  } else if (pose === "sit_bed_shock") {
+    // Seated on bed leaning closer, furiously double-tapping frozen screen!
+    hero.hips.position.y = 0.57 + Math.abs(Math.sin(t * 6.5)) * 0.012;
+    hero.leftHip.rotation.x = -1.35;
+    hero.rightHip.rotation.x = -1.35;
+    hero.leftKnee.rotation.x = 1.35;
+    hero.rightKnee.rotation.x = 1.35;
+    hero.torso.rotation.x = 0.26;
+    hero.head.rotation.set(0.18, Math.sin(t * 4.5) * 0.09, 0.11);
+    const tapFast = Math.sin(t * 14.0) * 0.07;
+    hero.rightShoulder.rotation.set(-0.96, -0.16, 0.12);
     hero.rightElbow.rotation.set(-0.78, 0, 0);
-    hero.leftShoulder.rotation.set(-0.18, 0.10, -0.22);
+    hero.leftShoulder.rotation.set(-0.82 + tapFast, 0.26, -0.10);
+    hero.leftElbow.rotation.set(-0.92 + tapFast * 1.5, 0, 0);
+  } else if (pose === "jolt_stand") {
+    // Springing up from bed in sudden alarm, arms flaring slightly, head whipping!
+    const jolt = Math.sin(t * 7.0) * 0.025;
+    hero.hips.position.y = 0.70 + Math.abs(jolt);
+    hero.torso.rotation.x = -0.06;
+    hero.torso.rotation.y = Math.sin(t * 3.8) * 0.18;
+    hero.head.rotation.set(-0.04, Math.sin(t * 5.0) * 0.34, Math.sin(t * 4.2) * 0.06);
+    hero.rightShoulder.rotation.set(-1.15, -0.18, 0.24 + jolt * 2);
+    hero.rightElbow.rotation.set(-0.65, 0, 0);
+    hero.leftShoulder.rotation.set(-0.45, 0.15, 0.42 + jolt * 3);
+    hero.leftElbow.rotation.set(-0.68, 0, 0);
+  } else if (pose === "panic_spin_scan") {
+    // Authentic human panic: pivoting torso & head left/right scanning room while holding phone out!
+    const scan = Math.sin(t * 2.6);
+    hero.hips.position.y = 0.68 + Math.abs(Math.cos(t * 5.2)) * 0.025;
+    hero.hips.rotation.y = scan * 0.58;
+    hero.torso.rotation.y = scan * 0.32;
+    hero.torso.rotation.x = 0.06;
+    hero.head.rotation.y = scan * 0.45;
+    hero.head.rotation.x = -0.08 + Math.sin(t * 5.2) * 0.06;
+    hero.rightShoulder.rotation.set(-1.75, -0.10, -0.45 + Math.sin(t * 6.5) * 0.14);
+    hero.rightElbow.rotation.set(-0.28, 0, 0);
+    hero.leftShoulder.rotation.set(-0.52, 0.12, 0.36 - scan * 0.15);
+    hero.leftElbow.rotation.set(-0.78, 0, 0);
+  } else if (pose === "reach_ceiling") {
+    // Reaching phone cleanly HIGH & OUTWARD toward ceiling (zero chin/collar clipping!)
+    const wave = Math.sin(t * 6.0) * 0.18;
+    hero.hips.position.y = 0.70 + Math.abs(Math.sin(t * 3.0)) * 0.02;
+    hero.torso.rotation.z = -0.08;
+    hero.torso.rotation.x = -0.08;
+    hero.head.rotation.set(-0.26, Math.sin(t * 2.4) * 0.24, 0.06);
+    hero.rightShoulder.rotation.set(-2.68, 0.0, -0.48 + wave);
+    hero.rightElbow.rotation.set(-0.18, 0, -0.10);
+    hero.leftShoulder.rotation.set(-0.32, 0.10, 0.32);
+    hero.leftElbow.rotation.set(-0.45, 0, 0);
+  } else if (pose === "tap_phone_pay") {
+    // Physically extending arm forward to tap smartphone against the café payment terminal!
+    const tapPulse = Math.sin(t * 4.5) * 0.12;
+    hero.torso.rotation.x = 0.12;
+    hero.head.rotation.set(0.10, Math.sin(t * 2.2) * 0.08, 0);
+    hero.rightShoulder.rotation.set(-1.32 + tapPulse, -0.08, -0.08);
+    hero.rightElbow.rotation.set(-0.24 + tapPulse * 0.5, 0, 0);
+    hero.leftShoulder.rotation.set(-0.18, 0.10, 0.20);
     hero.leftElbow.rotation.set(-0.35, 0, 0);
+  } else if (pose === "pat_pockets") {
+    // Frantically patting hoodie/pants pockets realizing you have zero cash!
+    const pat = Math.sin(t * 11.0);
+    hero.torso.rotation.x = 0.08;
+    hero.torso.rotation.y = Math.sin(t * 4.5) * 0.12;
+    hero.head.rotation.set(0.14, Math.sin(t * 5.5) * 0.22, Math.sin(t * 4.5) * 0.08);
+    hero.leftShoulder.rotation.set(-0.32 + pat * 0.14, 0.22, 0.24);
+    hero.leftElbow.rotation.set(-0.85 - pat * 0.18, 0, 0.16);
+    hero.rightShoulder.rotation.set(-0.32 - pat * 0.14, -0.22, -0.24);
+    hero.rightElbow.rotation.set(-0.85 + pat * 0.18, 0, -0.16);
+  } else if (pose === "lean_listen") {
+    // Leaning intently toward the glowing AM 1040 Emergency Radio!
+    hero.torso.rotation.x = 0.18 + breathe * 0.015;
+    hero.torso.rotation.y = 0.10;
+    hero.head.rotation.set(0.06, 0.14 + Math.sin(t * 1.4) * 0.06, 0.08);
+    hero.leftShoulder.rotation.set(-0.36, 0.14, 0.18);
+    hero.leftElbow.rotation.set(-0.55, 0, 0);
+    hero.rightShoulder.rotation.set(-0.42, -0.14, -0.18);
+    hero.rightElbow.rotation.set(-0.62, 0, 0);
+  } else if (pose === "slump_defeated") {
+    // Shoulders visibly sagging, head bowed in quiet dread ("not coming back")
+    hero.hips.position.y = 0.65 + breathe * 0.008;
+    hero.torso.rotation.x = 0.16;
+    hero.head.rotation.set(0.28 + breathe * 0.02, Math.sin(t * 0.8) * 0.06, 0.04);
+    hero.leftShoulder.rotation.set(0.10, 0, -0.12);
+    hero.leftElbow.rotation.set(-0.10, 0, 0);
+    hero.rightShoulder.rotation.set(0.10, 0, 0.12);
+    hero.rightElbow.rotation.set(-0.10, 0, 0);
+  } else if (pose === "determined_chin_up") {
+    // Chin lifting, shoulders squaring with quiet resolve ("Then, humans adapt.")
+    hero.hips.position.y = 0.69 + breathe * 0.006;
+    hero.torso.rotation.x = -0.05;
+    hero.head.rotation.set(-0.08, Math.sin(t * 0.7) * 0.04, 0);
+    hero.leftShoulder.rotation.set(-0.08, 0, 0.24);
+    hero.leftElbow.rotation.set(-0.28, 0, 0);
+    hero.rightShoulder.rotation.set(-0.08, 0, -0.24);
+    hero.rightElbow.rotation.set(-0.28, 0, 0);
   } else if (pose === "walk") {
     const w = Math.sin(t * 6.5);
     const bounce = Math.abs(Math.cos(t * 6.5)) * 0.045;
