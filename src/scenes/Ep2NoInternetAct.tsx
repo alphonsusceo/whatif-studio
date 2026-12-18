@@ -454,7 +454,7 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     propsKit.cashEnvelopeGroup.visible = pose === "cash_envelope";
     propsKit.bookGroup.visible = pose === "reading_book";
     propsKit.setPhoneScreen(pose === "panic_burst" ? "notifications" : "no_service");
-    propsKit.phoneLight.intensity = showPhone ? (mood === "dark_coldopen" || mood === "warm_night" ? 1.35 : 0.42) : 0;
+    propsKit.phoneLight.intensity = showPhone ? (mood === "dark_coldopen" || mood === "warm_night" ? 0.42 : 0.22) : 0;
 
     // Natural auto-blink + expressive lip-sync
     const blinkCycle = t % 4.1;
@@ -837,19 +837,18 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
         <div
           style={{
             position: "absolute",
-            top: "11%",
-            left: "50%",
-            transform: "translateX(-50%)",
+            top: "8.2%",
+            right: "3.5%",
             opacity: chapOpacity,
-            backgroundColor: "rgba(10, 12, 24, 0.78)",
-            border: "1px solid rgba(147, 197, 253, 0.45)",
-            padding: "8px 26px",
+            backgroundColor: "rgba(10, 12, 24, 0.82)",
+            border: "1px solid rgba(147, 197, 253, 0.55)",
+            padding: "7px 20px",
             borderRadius: 999,
             color: "#f8fafc",
             fontFamily: "'Segoe UI', Inter, Arial, sans-serif",
-            fontSize: 22,
+            fontSize: 18,
             fontWeight: 800,
-            letterSpacing: "0.14em",
+            letterSpacing: "0.12em",
             textTransform: "uppercase",
             boxShadow: "0 8px 28px rgba(0,0,0,0.45)",
           }}

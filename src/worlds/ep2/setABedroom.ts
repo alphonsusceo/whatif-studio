@@ -278,10 +278,10 @@ export function buildSetABedroom(): SetABedroomRig {
     desk.add(bk);
   });
 
-  // Swivel Desk Chair
+  // Swivel Desk Chair (tucked cleanly left of desk so Hero walks freely to the blinking red router!)
   const chair = new THREE.Group();
-  chair.position.set(0.75, 0, -1.85);
-  chair.rotation.y = 0.45;
+  chair.position.set(0.22, 0, -2.18);
+  chair.rotation.y = 0.65;
   const cSeat = createStylizedMesh(new THREE.BoxGeometry(0.62, 0.10, 0.58), clayMat("#3b4459"), { outline: 0.005 });
   cSeat.position.y = 0.52;
   const cBack = createStylizedMesh(new THREE.BoxGeometry(0.60, 0.64, 0.10), clayMat("#3b4459"), { outline: 0.005 });
@@ -346,14 +346,42 @@ export function buildSetABedroom(): SetABedroomRig {
   shLabel.rotation.y = -Math.PI / 2;
   shLabel.position.set(-0.218, 1.16, 0.55);
 
-  // Vintage Battery-Powered Portable Radio (Act 1 news beat!)
-  const radio = createStylizedMesh(new THREE.BoxGeometry(0.24, 0.28, 0.44), clayMat("#d97736"), { outline: 0.004 });
+  // Vintage Battery-Powered Portable Radio (detailed speaker grille, glowing AM/FM dial & silver knobs!)
+  const radio = new THREE.Group();
   radio.position.set(0.02, 1.14, 0.96);
+  const radioBody = createStylizedMesh(new THREE.BoxGeometry(0.24, 0.28, 0.44), clayMat("#d97736"), { outline: 0.004 });
+  // Front face (-X) facing into the room: speaker grille + glowing amber frequency dial + 2 tuning knobs!
+  const radioDial = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.36, 0.09),
+    new THREE.MeshStandardMaterial({
+      map: createSignTexture("AM 1040", "EMERGENCY RADIO", { bg: "#1c1917", fg: "#fbbf24", accent: "#ef4444" }),
+      emissive: "#f59e0b",
+      emissiveIntensity: 0.95,
+    })
+  );
+  radioDial.rotation.y = -Math.PI / 2;
+  radioDial.position.set(-0.125, 0.07, 0);
+  const radioGrille = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.22, 0.13),
+    new THREE.MeshStandardMaterial({ color: "#292524", roughness: 0.9 })
+  );
+  radioGrille.rotation.y = -Math.PI / 2;
+  radioGrille.position.set(-0.125, -0.05, -0.06);
+  const knobMat = clayMat("#e2e8f0", { roughness: 0.25, metalness: 0.8 });
+  for (const kz of [0.10, 0.16]) {
+    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.03, 12), knobMat);
+    k.rotation.z = Math.PI / 2;
+    k.position.set(-0.13, -0.05, kz);
+    radio.add(k);
+  }
+  const radioGlow = new THREE.PointLight("#ffaa33", 0.65, 2.4, 2);
+  radioGlow.position.set(-0.24, 0.06, 0);
   const radioAnt = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.55, 8), clayMat("#dde2ec", { metalness: 0.8 }));
-  radioAnt.position.set(0.05, 1.48, 0.82);
+  radioAnt.position.set(0.03, 0.34, -0.14);
   radioAnt.rotation.x = -0.32;
+  radio.add(radioBody, radioDial, radioGrille, radioGlow, radioAnt);
 
-  counter.add(cab, cTop, basin, faucet, spout, sinkDroplet, shampoo, shLabel, radio, radioAnt);
+  counter.add(cab, cTop, basin, faucet, spout, sinkDroplet, shampoo, shLabel, radio);
   root.add(counter);
 
   // Potted Clay Indoor Plant in back-left corner

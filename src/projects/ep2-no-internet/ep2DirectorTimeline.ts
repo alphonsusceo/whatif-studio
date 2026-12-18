@@ -40,16 +40,16 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
       { "t": 25.60, "pos": [0.02, 1.46, 1.15], "look": [-0.45, 1.36, -0.35], "fov": 36, "aperture": 0.0022, "maxblur": 0.011 },
       // Shot 7 (25.65-28.15): Macro Smartphone Insert ("Airplane Mode ON/OFF — Still No Service")
       { "t": 25.65, "cut": true, "pos": [0.02, 1.46, 1.15], "look": [-0.45, 1.36, -0.35], "fov": 36, "aperture": 0.0028, "maxblur": 0.014, "phoneInsert": "airplane_mode" },
-      // Shot 8 (28.15-30.15): Tracking shot following Hero WALKING across room to the Tech Desk!
-      { "t": 28.15, "cut": true, "pos": [-1.35, 1.65, 1.35], "look": [-0.15, 1.18, -0.65], "fov": 46, "aperture": 0.0006, "maxblur": 0.005, "ease": "linear" },
-      { "t": 30.10, "pos": [-0.25, 1.52, -0.25], "look": [1.15, 1.12, -2.35], "fov": 44, "aperture": 0.0010, "maxblur": 0.006 },
-      // Shot 9 (30.15-32.10): Tight close-up on the Blinking Red Wi-Fi Router + panicked Hero!
-      { "t": 30.15, "cut": true, "pos": [0.42, 1.25, -1.65], "look": [1.62, 0.96, -2.95], "fov": 38, "aperture": 0.0020, "maxblur": 0.010, "ease": "easeOut" },
-      { "t": 32.05, "pos": [0.78, 1.18, -2.02], "look": [1.62, 0.96, -2.95], "fov": 34, "aperture": 0.0024, "maxblur": 0.012 },
-      // Shot 10 (32.10-38.55): Dynamic follow shot as Hero WALKS back & waves phone high toward ceiling!
-      { "t": 32.10, "cut": true, "pos": [-1.45, 1.48, 1.45], "look": [0.65, 1.22, -1.55], "fov": 46, "aperture": 0.0007, "maxblur": 0.005, "ease": "smooth" },
-      { "t": 34.45, "pos": [-0.35, 1.18, 2.05], "look": [-0.82, 1.52, 0.25], "fov": 44, "aperture": 0.0012, "maxblur": 0.007, "ease": "smooth" },
-      { "t": 38.50, "pos": [0.48, 1.24, 1.85], "look": [-0.82, 1.68, 0.25], "fov": 42, "aperture": 0.0014, "maxblur": 0.008 },
+      // Shot 8 (28.15-30.15): Clean unobstructed tracking shot following Hero WALKING to the right side of Desk (zero chair clipping!)
+      { "t": 28.15, "cut": true, "pos": [-1.25, 1.72, 1.25], "look": [0.25, 1.20, -0.95], "fov": 46, "aperture": 0.0006, "maxblur": 0.005, "ease": "linear" },
+      { "t": 30.10, "pos": [0.35, 1.56, -0.45], "look": [1.55, 1.12, -2.45], "fov": 44, "aperture": 0.0010, "maxblur": 0.006 },
+      // Shot 9 (30.15-32.10): 100% Unobstructed macro close-up on the Blinking Red Wi-Fi Router (zero shoulder blocking!)
+      { "t": 30.15, "cut": true, "pos": [1.08, 1.26, -2.15], "look": [1.63, 0.94, -2.97], "fov": 36, "aperture": 0.0018, "maxblur": 0.009, "ease": "easeOut" },
+      { "t": 32.05, "pos": [1.24, 1.18, -2.42], "look": [1.63, 0.94, -2.97], "fov": 32, "aperture": 0.0022, "maxblur": 0.011 },
+      // Shot 10 (32.10-38.55): Dynamic medium-wide follow as Hero WALKS back & waves phone high toward ceiling (plenty of headroom!)
+      { "t": 32.10, "cut": true, "pos": [-1.45, 1.56, 1.65], "look": [0.85, 1.25, -1.55], "fov": 46, "aperture": 0.0007, "maxblur": 0.005, "ease": "smooth" },
+      { "t": 34.45, "pos": [-0.15, 1.42, 2.55], "look": [-0.82, 1.52, 0.25], "fov": 46, "aperture": 0.0010, "maxblur": 0.006, "ease": "smooth" },
+      { "t": 38.50, "pos": [0.65, 1.48, 2.35], "look": [-0.82, 1.58, 0.25], "fov": 44, "aperture": 0.0012, "maxblur": 0.007 },
       // Shot 11 (38.55-41.25): Macro Smartphone Insert ("CALLING Internet Provider... CALL FAILED")
       { "t": 38.55, "cut": true, "pos": [0.48, 1.24, 1.85], "look": [-0.82, 1.52, 0.25], "fov": 42, "aperture": 0.0028, "maxblur": 0.014, "phoneInsert": "call_failed" },
       // Shot 12 (41.25-43.94): Fast punch-in on Hero's horrified reaction ("even the phone line is dead")
@@ -62,11 +62,11 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
       { "t": 10.74, "pos": [-0.45, 0.0, -0.35], "rotY": 0.22, "pose": "phone_glow", "expr": "shocked", "vfx": "wifi_shatter", "holdPhone": true },
       { "t": 15.65, "pos": [-0.45, 0.0, -0.35], "rotY": 0.30, "pose": "phone_glow", "expr": "worried", "vfx": "none", "holdPhone": true },
       { "t": 21.88, "pos": [-0.45, 0.0, -0.35], "rotY": 0.35, "pose": "phone_glow", "expr": "thinking", "vfx": "none", "holdPhone": true },
-      // Walks smoothly from center rug to the Tech Desk & blinking red router!
+      // Walks cleanly to the right side of the Tech Desk (well clear of the chair!)
       { "t": 28.15, "pos": [-0.45, 0.0, -0.35], "rotY": 0.65, "pose": "walk", "expr": "worried", "vfx": "none", "holdPhone": true },
-      { "t": 30.05, "pos": [1.05, 0.0, -2.05], "rotY": 2.65, "pose": "shrug", "expr": "panicked", "vfx": "wifi_shatter", "holdPhone": true },
+      { "t": 30.05, "pos": [1.68, 0.0, -1.92], "rotY": 3.05, "pose": "shrug", "expr": "panicked", "vfx": "wifi_shatter", "holdPhone": true },
       // Walks smoothly back to center room, then holds phone high like an antenna!
-      { "t": 32.10, "pos": [1.05, 0.0, -2.05], "rotY": -0.65, "pose": "walk", "expr": "panicked", "vfx": "none", "holdPhone": true },
+      { "t": 32.10, "pos": [1.68, 0.0, -1.92], "rotY": -0.65, "pose": "walk", "expr": "panicked", "vfx": "none", "holdPhone": true },
       { "t": 34.35, "pos": [-0.82, 0.0, 0.25], "rotY": 0.35, "pose": "waving_taxi", "expr": "panicked", "vfx": "none", "holdPhone": true },
       { "t": 41.25, "pos": [-0.82, 0.0, 0.25], "rotY": 0.28, "pose": "phone_glow", "expr": "shocked", "vfx": "none", "holdPhone": true }
     ]
@@ -84,33 +84,33 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
       // Shot 1 (43.94-47.45): Medium-wide on Hero stepping onto populated street, pulling back
       { "t": 43.94, "pos": [-1.85, 1.72, -1.15], "look": [-2.75, 1.48, -3.65], "fov": 42, "aperture": 0.0014, "maxblur": 0.008, "ease": "easeOut" },
       { "t": 47.40, "pos": [-0.85, 2.05, 0.85], "look": [-3.65, 1.52, -3.85], "fov": 46, "aperture": 0.0006, "maxblur": 0.004 },
-      // Shot 2 (47.45-51.50): Sweeping street-level glide past frozen citizens staring at dark glass!
-      { "t": 47.45, "cut": true, "pos": [-2.85, 1.62, -0.45], "look": [-4.45, 1.38, -3.55], "fov": 42, "aperture": 0.0010, "maxblur": 0.006, "ease": "linear" },
-      { "t": 51.45, "pos": [-7.45, 1.62, -0.45], "look": [-8.45, 1.38, -3.55], "fov": 42, "aperture": 0.0010, "maxblur": 0.006 },
+      // Shot 2 (47.45-51.50): Sweeping sidewalk-level glide (z=-1.65 avoids the traffic light pole at z=-2.15!)
+      { "t": 47.45, "cut": true, "pos": [-2.95, 1.62, -1.45], "look": [-4.45, 1.38, -3.55], "fov": 44, "aperture": 0.0010, "maxblur": 0.006, "ease": "linear" },
+      { "t": 51.45, "pos": [-7.15, 1.62, -1.45], "look": [-8.45, 1.38, -3.55], "fov": 44, "aperture": 0.0010, "maxblur": 0.006 },
       // Shot 3 (51.50-56.05): Low-angle shot looking up at stuck RED traffic light & gridlocked cars!
       { "t": 51.50, "cut": true, "pos": [-8.45, 1.42, 4.35], "look": [-6.45, 4.15, 0.25], "fov": 46, "aperture": 0.0004, "maxblur": 0.003, "ease": "smooth" },
       { "t": 56.00, "pos": [-7.15, 1.95, 5.45], "look": [-6.85, 2.45, 0.45], "fov": 48, "aperture": 0.0004, "maxblur": 0.003 },
-      // Shot 4 (56.05-59.90): Stranded orange-backpack Delivery Rider on curb as Hero walks past to Café!
-      { "t": 56.05, "cut": true, "pos": [-4.15, 1.55, -0.65], "look": [-5.45, 1.32, -2.65], "fov": 38, "aperture": 0.0018, "maxblur": 0.009, "ease": "smooth" },
-      { "t": 59.85, "pos": [-5.25, 1.65, -0.15], "look": [-7.35, 1.38, -3.85], "fov": 42, "aperture": 0.0012, "maxblur": 0.007 },
+      // Shot 4 (56.05-59.90): Unobstructed Delivery Rider shot (clean right of pole!) as Hero walks past to Café!
+      { "t": 56.05, "cut": true, "pos": [-3.95, 1.58, -0.75], "look": [-5.35, 1.35, -2.55], "fov": 38, "aperture": 0.0018, "maxblur": 0.009, "ease": "smooth" },
+      { "t": 59.85, "pos": [-4.55, 1.62, -1.15], "look": [-5.85, 1.38, -3.25], "fov": 42, "aperture": 0.0012, "maxblur": 0.007 },
       // Shot 5 (59.90-63.05): OTS behind Hero tapping phone at Café pickup counter & Barista!
       { "t": 59.90, "cut": true, "pos": [-7.65, 1.68, -3.35], "look": [-8.75, 1.42, -6.15], "fov": 40, "aperture": 0.0014, "maxblur": 0.008, "ease": "smooth" },
       { "t": 63.00, "pos": [-7.85, 1.62, -3.75], "look": [-8.70, 1.38, -6.05], "fov": 38, "aperture": 0.0016, "maxblur": 0.009 },
-      // Shot 6 (63.05-65.90): Fast macro punch-in on glowing red "DECLINED / NO NETWORK" terminal!
-      { "t": 63.05, "cut": true, "pos": [-8.65, 1.48, -4.45], "look": [-8.65, 1.38, -5.62], "fov": 34, "aperture": 0.0018, "maxblur": 0.009, "ease": "easeOut" },
-      { "t": 65.85, "pos": [-8.65, 1.43, -4.88], "look": [-8.65, 1.38, -5.62], "fov": 28, "aperture": 0.0022, "maxblur": 0.011 },
-      // Shot 7 (65.90-70.00): Reverse reaction shot on Hero shrugging in front of Bean & Brew
-      { "t": 65.90, "cut": true, "pos": [-9.55, 1.58, -3.25], "look": [-8.65, 1.42, -4.85], "fov": 38, "aperture": 0.0020, "maxblur": 0.010, "ease": "smooth" },
-      { "t": 69.95, "pos": [-9.25, 1.62, -3.05], "look": [-8.65, 1.42, -4.85], "fov": 38, "aperture": 0.0020, "maxblur": 0.010 },
+      // Shot 6 (63.05-65.90): 100% Clear macro punch-in IN FRONT OF Hero straight onto glowing "DECLINED" terminal!
+      { "t": 63.05, "cut": true, "pos": [-8.65, 1.44, -5.02], "look": [-8.65, 1.38, -5.62], "fov": 36, "aperture": 0.0016, "maxblur": 0.008, "ease": "easeOut" },
+      { "t": 65.85, "pos": [-8.65, 1.41, -5.18], "look": [-8.65, 1.38, -5.62], "fov": 30, "aperture": 0.0020, "maxblur": 0.010 },
+      // Shot 7 (65.90-70.00): Clean reverse reaction on Hero (full headroom!) with Barista shaking head behind!
+      { "t": 65.90, "cut": true, "pos": [-9.65, 1.64, -2.75], "look": [-8.65, 1.54, -4.85], "fov": 40, "aperture": 0.0018, "maxblur": 0.009, "ease": "smooth" },
+      { "t": 69.95, "pos": [-9.35, 1.66, -2.55], "look": [-8.65, 1.54, -4.85], "fov": 40, "aperture": 0.0018, "maxblur": 0.009 },
       // Shot 8 (70.00-75.30): Crisp close-up on handwritten "CASH ONLY" sign taped on café window!
       { "t": 70.00, "cut": true, "pos": [-11.35, 2.08, -3.95], "look": [-11.55, 2.10, -5.94], "fov": 36, "aperture": 0.0012, "maxblur": 0.007, "ease": "smooth" },
       { "t": 75.25, "pos": [-10.65, 2.05, -2.55], "look": [-11.25, 2.02, -5.94], "fov": 42, "aperture": 0.0008, "maxblur": 0.005 },
       // Shot 9 (75.30-79.35): Clean unobstructed wide-dynamic shot of City Bank & 5-person queue as Hero walks up!
       { "t": 75.30, "cut": true, "pos": [-2.75, 2.15, 0.85], "look": [1.15, 1.48, -4.35], "fov": 46, "aperture": 0.0005, "maxblur": 0.004, "ease": "smooth" },
       { "t": 79.30, "pos": [-1.25, 1.92, -0.55], "look": [1.15, 1.48, -4.65], "fov": 42, "aperture": 0.0008, "maxblur": 0.005 },
-      // Shot 10 (79.35-83.95): Tight push-in past the queue onto glowing "ATM OFFLINE / NO NETWORK"!
-      { "t": 79.35, "cut": true, "pos": [0.35, 1.72, -3.35], "look": [0.92, 1.60, -5.64], "fov": 36, "aperture": 0.0016, "maxblur": 0.009, "ease": "easeOut" },
-      { "t": 83.90, "pos": [0.68, 1.66, -4.15], "look": [0.92, 1.60, -5.64], "fov": 30, "aperture": 0.0022, "maxblur": 0.011 },
+      // Shot 10 (79.35-83.95): 100% Unobstructed macro push-in IN FRONT OF queue onto glowing "ATM OFFLINE / NO NETWORK"!
+      { "t": 79.35, "cut": true, "pos": [0.42, 1.66, -4.62], "look": [0.92, 1.60, -5.64], "fov": 38, "aperture": 0.0014, "maxblur": 0.008, "ease": "easeOut" },
+      { "t": 83.90, "pos": [0.76, 1.62, -4.92], "look": [0.92, 1.60, -5.64], "fov": 32, "aperture": 0.0018, "maxblur": 0.009 },
       // Shot 11 (83.95-87.88): Dramatic crane-up tilting toward overcast sky ("Overhead, flights halt...")
       { "t": 83.95, "cut": true, "pos": [-2.2, 2.8, 5.8], "look": [-1.5, 4.5, -8.0], "fov": 48, "aperture": 0.0002, "maxblur": 0.002, "ease": "smooth" },
       { "t": 87.88, "pos": [-2.8, 5.2, 7.6], "look": [-1.2, 7.8, -10.0], "fov": 50, "aperture": 0.0002, "maxblur": 0.002 }
@@ -146,8 +146,9 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
     ],
     "heroCues": [
       { "t": 87.88, "pos": [2.25, 0.0, 1.35], "rotY": 1.42, "pose": "idle", "expr": "worried", "vfx": "none" },
-      { "t": 92.40, "pos": [2.25, 0.0, 1.35], "rotY": 0.55, "pose": "idle", "expr": "shocked", "vfx": "none" },
-      { "t": 97.45, "pos": [2.25, 0.0, 1.35], "rotY": -0.45, "pose": "idle", "expr": "worried", "vfx": "none" },
+      // Turned cleanly toward camera (3/4 front face!) so we see his shocked face & glowing AM 1040 radio!
+      { "t": 92.40, "pos": [2.25, 0.0, 1.35], "rotY": -0.78, "pose": "idle", "expr": "shocked", "vfx": "none" },
+      { "t": 97.45, "pos": [2.25, 0.0, 1.35], "rotY": -0.62, "pose": "idle", "expr": "worried", "vfx": "none" },
       { "t": 100.10, "pos": [2.25, 0.0, 1.35], "rotY": -0.55, "pose": "idle", "expr": "thinking", "vfx": "gold_question" }
     ]
   },
