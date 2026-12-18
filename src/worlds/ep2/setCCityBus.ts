@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { buildWhatIfCharacter } from "../../engine/character";
 import { porcelainMat } from "../../engine/heroMaterials";
 import { clayMat, createStylizedMesh } from "../../engine/materials";
 import { buildPixarSkyAndClouds, buildStylizedTree, PixarSkyRig } from "./ep2SkyAndTrees";
@@ -390,6 +391,174 @@ export function buildSetCCityBus(): SetCCityBusRig {
   cabinLight.position.set(0, 2.42, 0);
   busBodyGroup.add(cabinLight);
 
+  // =========================================================================
+  // 4B. LIVING BUS PASSENGERS + BUS DRIVER + WAITING COMMUTERS + FUNNY BONKING PIGEON!
+  // =========================================================================
+  const seatPose = (rig: ReturnType<typeof buildWhatIfCharacter>) => {
+    rig.hips.position.y = 0.56;
+    rig.leftHip.rotation.x = -1.35;
+    rig.rightHip.rotation.x = -1.35;
+    rig.leftKnee.rotation.x = 1.35;
+    rig.rightKnee.rotation.x = 1.35;
+  };
+
+  // 1. Bus Driver at the steering wheel
+  const driver = buildWhatIfCharacter({
+    skinColor: "#e4b992",
+    outfitStyle: "teacher",
+    outfitColor: "#1e3a5f",
+    pantsColor: "#1e293b",
+    hairStyle: "teacher_sides",
+    hairColor: "#475569",
+    mustacheColor: "#475569",
+  });
+  driver.root.position.set(-0.78, 0.18, -3.55);
+  driver.root.rotation.y = Math.PI;
+  seatPose(driver);
+  driver.leftShoulder.rotation.set(-0.95, 0, 0.25);
+  driver.rightShoulder.rotation.set(-0.95, 0, -0.25);
+  busBodyGroup.add(driver.root);
+
+  // 2. Guy guarding a shiny scratched silver Discman CD Player + Chunky Headphones!
+  const cdGuy = buildWhatIfCharacter({
+    skinColor: "#f0d4bc",
+    outfitStyle: "hoodie",
+    outfitColor: "#d97706",
+    pantsColor: "#334155",
+    hairStyle: "none",
+  });
+  cdGuy.root.position.set(-0.85, 0.18, -2.55);
+  cdGuy.root.rotation.y = Math.PI - 0.18;
+  seatPose(cdGuy);
+  // Chunky over-ear headphones on head!
+  const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 8, 18, Math.PI), clayMat("#1e293b"));
+  hpBand.position.set(0, 0.06, 0);
+  cdGuy.head.add(hpBand);
+  for (const s of [-1, 1]) {
+    const cup = createStylizedMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.045, 12), clayMat("#ef4444"), { outline: 0.003 });
+    cup.rotation.z = Math.PI / 2;
+    cup.position.set(s * 0.24, 0.02, 0);
+    cdGuy.head.add(cup);
+  }
+  // Silver Discman CD player held protectively in front of chest!
+  const discman = createStylizedMesh(
+    new THREE.CylinderGeometry(0.11, 0.11, 0.032, 18),
+    clayMat("#cbd5e1", { roughness: 0.25, metalness: 0.78 }),
+    { outline: 0.003 }
+  );
+  discman.position.set(0, 0.30, 0.34);
+  discman.rotation.x = 0.45;
+  cdGuy.torso.add(discman);
+  busBodyGroup.add(cdGuy.root);
+
+  // 3. Passenger happily reading a paperback novel!
+  const bookReader = buildWhatIfCharacter({
+    skinColor: "#d6a47c",
+    outfitStyle: "student",
+    outfitColor: "#7c3aed",
+    pantsColor: "#1f2937",
+    hairStyle: "bun",
+    hairColor: "#1e1b24",
+    glasses: true,
+  });
+  bookReader.root.position.set(0.85, 0.18, -0.82);
+  bookReader.root.rotation.y = Math.PI + 0.15;
+  seatPose(bookReader);
+  const novel = new THREE.Group();
+  novel.position.set(0, 0.30, 0.34);
+  novel.rotation.x = -0.55;
+  for (const s of [-1, 1]) {
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.21, 0.015), clayMat("#0d9488"));
+    cover.position.set(s * 0.072, 0, 0);
+    cover.rotation.y = -s * 0.38;
+    const page = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.195, 0.022), porcelainMat("#fef9ef"));
+    page.position.set(s * 0.070, 0, 0.012);
+    page.rotation.y = -s * 0.38;
+    novel.add(cover, page);
+  }
+  bookReader.torso.add(novel);
+  busBodyGroup.add(bookReader.root);
+
+  // 4. Two Complete Strangers actually making eye contact & talking cheerfully across the aisle!
+  const strangerA = buildWhatIfCharacter({
+    skinColor: "#f4e1cf",
+    outfitStyle: "hoodie",
+    outfitColor: "#16a34a",
+    pantsColor: "#374151",
+    hairStyle: "none",
+  });
+  strangerA.root.position.set(-0.85, 0.18, 0.90);
+  strangerA.root.rotation.y = Math.PI - 0.95;
+  seatPose(strangerA);
+  busBodyGroup.add(strangerA.root);
+
+  const strangerB = buildWhatIfCharacter({
+    skinColor: "#c89068",
+    outfitStyle: "student",
+    outfitColor: "#e11d48",
+    pantsColor: "#334155",
+    hairStyle: "bun",
+    hairColor: "#2c1e16",
+  });
+  strangerB.root.position.set(0.85, 0.18, 0.90);
+  strangerB.root.rotation.y = Math.PI + 0.95;
+  seatPose(strangerB);
+  busBodyGroup.add(strangerB.root);
+
+  // 5. Two Waiting Commuters at the Bus Stop Shelter chatting & checking watches!
+  const commuterA = buildWhatIfCharacter({
+    skinColor: "#f0d8c4",
+    outfitStyle: "hoodie",
+    outfitColor: "#0284c7",
+    pantsColor: "#334155",
+    hairStyle: "bun",
+    hairColor: "#3b231d",
+  });
+  commuterA.root.position.set(-5.95, 0.16, -6.25);
+  commuterA.root.rotation.y = 0.65;
+  seatPose(commuterA);
+  root.add(commuterA.root);
+
+  const commuterB = buildWhatIfCharacter({
+    skinColor: "#d9a980",
+    outfitStyle: "teacher",
+    outfitColor: "#65a30d",
+    pantsColor: "#1f2937",
+    hairStyle: "none",
+    glasses: true,
+  });
+  commuterB.root.position.set(-4.35, 0.16, -5.85);
+  commuterB.root.rotation.y = -0.55;
+  root.add(commuterB.root);
+
+  // 6. FUNNY COMEDY GAG: Cartoon Pigeon flying across, BONKING into the bus shelter glass,
+  //    tumbling down with orbiting golden dizzy stars, shaking its head & fluttering away!
+  const pigeon = new THREE.Group();
+  const pBody = createStylizedMesh(new THREE.SphereGeometry(0.14, 14, 12), clayMat("#64748b"), { outline: 0.004 });
+  pBody.scale.set(1.0, 0.85, 1.35);
+  const pNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.09, 10), clayMat("#0d9488"));
+  pNeck.position.set(0, 0.09, 0.09);
+  const pHead = createStylizedMesh(new THREE.SphereGeometry(0.08, 12, 10), clayMat("#64748b"), { outline: 0.003 });
+  pHead.position.set(0, 0.15, 0.12);
+  const pBeak = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.075, 8), clayMat("#f59e0b"));
+  pBeak.rotation.x = Math.PI / 2;
+  pBeak.position.set(0, 0.14, 0.21);
+  const wingL = createStylizedMesh(new THREE.BoxGeometry(0.24, 0.028, 0.12), clayMat("#475569"), { outline: 0.003 });
+  wingL.position.set(-0.15, 0.04, 0);
+  const wingR = createStylizedMesh(new THREE.BoxGeometry(0.24, 0.028, 0.12), clayMat("#475569"), { outline: 0.003 });
+  wingR.position.set(0.15, 0.04, 0);
+  const dizzyStars = new THREE.Group();
+  dizzyStars.position.set(0, 0.28, 0.12);
+  const starMat = new THREE.MeshStandardMaterial({ color: "#fde047", emissive: "#facc15", emissiveIntensity: 1.5 });
+  for (let s = 0; s < 3; s++) {
+    const ang = (s / 3) * Math.PI * 2;
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.032, 0), starMat);
+    st.position.set(Math.cos(ang) * 0.14, 0, Math.sin(ang) * 0.14);
+    dizzyStars.add(st);
+  }
+  pigeon.add(pBody, pNeck, pHead, pBeak, wingL, wingR, dizzyStars);
+  root.add(pigeon);
+
   for (const wz of [-3.1, 3.1]) {
     for (const wx of [-1.38, 1.38]) {
       const tire = createStylizedMesh(new THREE.CylinderGeometry(0.42, 0.42, 0.24, 16), clayMat("#1e222e"), { outline: 0.005 });
@@ -430,6 +599,82 @@ export function buildSetCCityBus(): SetCCityBusRig {
       s.rotation.z = Math.sin(t * 3.2 + idx * 0.6) * 0.14;
       s.rotation.x = Math.cos(t * 2.5 + idx * 0.4) * 0.08;
     });
+
+    // Animate bus driver & all 4 story-specific bus passengers!
+    driver.head.rotation.y = Math.sin(t * 1.1) * 0.12;
+    driver.leftShoulder.rotation.z = 0.25 + Math.sin(t * 2.2) * 0.10;
+    driver.rightShoulder.rotation.z = -0.25 + Math.sin(t * 2.2) * 0.10;
+
+    // CD Player Guy bobbing happily to music!
+    cdGuy.head.rotation.x = Math.sin(t * 7.5) * 0.14;
+    cdGuy.head.rotation.z = Math.cos(t * 3.75) * 0.08;
+    cdGuy.leftShoulder.rotation.set(-0.78, 0, 0.28);
+    cdGuy.rightShoulder.rotation.set(-0.78, 0, -0.28);
+    cdGuy.face.update({ expression: "happy" });
+
+    // Paperback Novel Reader absorbed in book!
+    bookReader.head.rotation.x = 0.24 + Math.sin(t * 1.6) * 0.05;
+    bookReader.leftShoulder.rotation.set(-0.72, 0, 0.24);
+    bookReader.rightShoulder.rotation.set(-0.72, 0, -0.24);
+    bookReader.face.update({ expression: "neutral" });
+
+    // Two complete strangers smiling, making eye contact & actively chatting!
+    strangerA.head.rotation.y = Math.sin(t * 3.2) * 0.14;
+    strangerA.rightShoulder.rotation.set(-0.75 + Math.sin(t * 5.2) * 0.22, 0, -0.22);
+    strangerA.rightElbow.rotation.set(-0.62, 0, 0);
+    strangerA.face.update({ expression: "happy", talk: Math.max(0, Math.sin(t * 11) * 0.7) });
+
+    strangerB.head.rotation.y = -Math.sin(t * 2.8) * 0.15;
+    strangerB.leftShoulder.rotation.set(-0.68 + Math.cos(t * 4.8) * 0.20, 0, 0.24);
+    strangerB.leftElbow.rotation.set(-0.58, 0, 0);
+    strangerB.face.update({ expression: "happy", talk: Math.max(0, Math.cos(t * 10) * 0.65) });
+
+    // Waiting commuters at the bus shelter chatting & peering down the road!
+    commuterA.head.rotation.y = Math.sin(t * 2.4) * 0.22;
+    commuterA.rightShoulder.rotation.set(-0.55 + Math.sin(t * 4.5) * 0.18, 0, -0.18);
+    commuterA.face.update({ expression: "neutral", talk: Math.max(0, Math.sin(t * 9) * 0.5) });
+
+    commuterB.head.rotation.y = -0.35 + Math.sin(t * 1.3) * 0.35;
+    commuterB.leftShoulder.rotation.set(-0.82, 0, 0.15);
+    commuterB.face.update({ expression: "worried" });
+
+    // Funny Cartoon Pigeon: flies in -> BONKS shelter glass -> tumbles dizzy -> flutters away!
+    const pCycle = (t % 10.0) / 10.0;
+    if (pCycle < 0.32) {
+      // Flying straight toward bus shelter glass (-5.2, 1.8, -6.7)
+      const u = pCycle / 0.32;
+      pigeon.position.set(-1.2 - u * 4.0, 2.55 - u * 0.72 + Math.sin(t * 12) * 0.08, -3.5 - u * 3.1);
+      pigeon.rotation.set(0, -2.35, 0);
+      wingL.rotation.z = Math.sin(t * 28) * 0.75;
+      wingR.rotation.z = -Math.sin(t * 28) * 0.75;
+      dizzyStars.visible = false;
+    } else if (pCycle < 0.44) {
+      // BONK! Tumbling straight down to the sidewalk!
+      const u = (pCycle - 0.32) / 0.12;
+      pigeon.position.set(-5.2 + u * 0.35, 1.83 - u * u * 1.52, -6.45 + u * 0.55);
+      pigeon.rotation.set(u * Math.PI * 1.4, -2.35, u * Math.PI);
+      wingL.rotation.z = 0.6;
+      wingR.rotation.z = -0.6;
+      dizzyStars.visible = true;
+      dizzyStars.rotation.y = t * 9.0;
+    } else if (pCycle < 0.70) {
+      // Sitting dizzily on sidewalk, wobbling & shaking head with spinning stars!
+      const u = (pCycle - 0.44) / 0.26;
+      pigeon.position.set(-4.85, 0.30, -5.90);
+      pigeon.rotation.set(0, 0.4 + Math.sin(u * 26) * 0.45, Math.sin(u * 18) * 0.28);
+      wingL.rotation.z = -0.25;
+      wingR.rotation.z = 0.25;
+      dizzyStars.visible = true;
+      dizzyStars.rotation.y = t * 10.0;
+    } else {
+      // Recovers & flutters rapidly away upward into the sky!
+      const u = (pCycle - 0.70) / 0.30;
+      pigeon.position.set(-4.85 + u * 6.5, 0.30 + u * 4.2, -5.90 + u * 3.2);
+      pigeon.rotation.set(-0.35, 0.95, 0);
+      wingL.rotation.z = Math.sin(t * 36) * 0.85;
+      wingR.rotation.z = -Math.sin(t * 36) * 0.85;
+      dizzyStars.visible = false;
+    }
 
     const speed = 3.8;
     const totalSpan = blockSpacing * 6;

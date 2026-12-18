@@ -7,6 +7,13 @@ export type Ep2MoodId = "dark_coldopen" | "morning_day" | "warm_night" | "chaos_
 
 export type CameraEase = "smooth" | "easeOut" | "easeIn" | "linear";
 export type PhoneInsertMode = "no_service" | "airplane_mode" | "call_failed";
+export type VisualInsertMode = "shampoo_label" | "venmo_vs_cash" | "no_bus_tracker" | "calendar_birthday";
+
+export interface HudBadgeSpec {
+  icon: string;
+  title: string;
+  subtitle: string;
+}
 
 export interface CameraKeyframe {
   /** Global video timestamp in seconds */
@@ -23,6 +30,10 @@ export interface CameraKeyframe {
   ease?: CameraEase;
   /** Optional full-frame macro smartphone insert (like reference6 0:16 phone closeup!) */
   phoneInsert?: PhoneInsertMode;
+  /** Optional interactive animated cutaway insert (like reference6 4:30-5:00!) */
+  visualInsert?: VisualInsertMode;
+  /** Optional top-left animated info/timer badge (like reference6's "23:04 | 11 MIN"!) */
+  hudBadge?: HudBadgeSpec;
 }
 
 export interface HeroActionCue {

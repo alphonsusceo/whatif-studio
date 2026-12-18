@@ -18,7 +18,9 @@ import {
   Ep2MoodId,
   Ep2SceneSegment,
   HeroActionCue,
+  HudBadgeSpec,
   PhoneInsertMode,
+  VisualInsertMode,
 } from "../projects/ep2-no-internet/ep2TimelineTypes";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -47,6 +49,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
   aperture: number;
   maxblur: number;
   phoneInsert?: PhoneInsertMode;
+  visualInsert?: VisualInsertMode;
+  hudBadge?: HudBadgeSpec;
   insertLocalT: number;
 } {
   if (path.length === 0) {
@@ -68,6 +72,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
       aperture: k.aperture ?? 0,
       maxblur: k.maxblur ?? 0.01,
       phoneInsert: k.phoneInsert,
+      visualInsert: k.visualInsert,
+      hudBadge: k.hudBadge,
       insertLocalT: Math.max(0, t - k.t),
     };
   }
@@ -80,6 +86,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
       aperture: last.aperture ?? 0,
       maxblur: last.maxblur ?? 0.01,
       phoneInsert: last.phoneInsert,
+      visualInsert: last.visualInsert,
+      hudBadge: last.hudBadge,
       insertLocalT: Math.max(0, t - last.t),
     };
   }
@@ -96,6 +104,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
           aperture: a.aperture ?? 0,
           maxblur: a.maxblur ?? 0.01,
           phoneInsert: a.phoneInsert,
+          visualInsert: a.visualInsert,
+          hudBadge: a.hudBadge,
           insertLocalT: t - a.t,
         };
       }
@@ -116,6 +126,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
         aperture: lerp(a.aperture ?? 0, b.aperture ?? 0, u),
         maxblur: lerp(a.maxblur ?? 0.01, b.maxblur ?? 0.01, u),
         phoneInsert: a.phoneInsert,
+        visualInsert: a.visualInsert,
+        hudBadge: a.hudBadge,
         insertLocalT: t - a.t,
       };
     }
@@ -127,6 +139,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number): {
     aperture: last.aperture ?? 0,
     maxblur: last.maxblur ?? 0.01,
     phoneInsert: last.phoneInsert,
+    visualInsert: last.visualInsert,
+    hudBadge: last.hudBadge,
     insertLocalT: Math.max(0, t - last.t),
   };
 }
@@ -488,9 +502,11 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
   const fadeInSec = activeScene.fadeInSec ?? 0;
   const blackFadeOpacity = fadeInSec > 0 ? 1 - clamp01(localT / fadeInSec) : 0;
 
-  // Macro Smartphone Screen Insert (reference6 0:16 style full-frame phone closeup!)
+  // Macro Smartphone Screen Insert & Interactive Visual Cutaways (reference6 4:30-5:00 style!)
   const camMeta = sampleCameraPath(activeScene.cameraPath, t);
   const phoneInsert = camMeta.phoneInsert;
+  const visualInsert = camMeta.visualInsert;
+  const hudBadge = camMeta.hudBadge;
   const insT = camMeta.insertLocalT;
   const airplaneOn = phoneInsert === "airplane_mode" && insT > 0.55 && insT < 1.55;
 
@@ -628,6 +644,186 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
 
             {/* Home indicator bar */}
             <div style={{ width: 112, height: 5, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.35)", margin: "0 auto" }} />
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Reference6-Style Visual Cutaway Inserts (Shampoo Label, Venmo vs Cash, Bus Tracker, Birthday Calendar!) */}
+      {visualInsert && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "radial-gradient(circle at center, rgba(12,18,34,0.52) 0%, rgba(5,7,14,0.82) 100%)",
+            backdropFilter: "blur(7px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: "'Segoe UI', Inter, Arial, sans-serif",
+          }}
+        >
+          {visualInsert === "shampoo_label" && (
+            <div
+              style={{
+                width: 390,
+                padding: "30px 32px",
+                borderRadius: 32,
+                background: "linear-gradient(155deg, #2bb0a3 0%, #147a72 100%)",
+                border: "5px solid #99f6e4",
+                boxShadow: "0 24px 64px rgba(0,0,0,0.65)",
+                transform: `scale(${0.95 + Math.min(1, insT * 0.25) * 0.08}) rotate(${Math.sin(insT * 1.5) * 1.1}deg)`,
+              }}
+            >
+              <div style={{ background: "#f8fafc", borderRadius: 20, padding: "22px 24px", color: "#0f172a" }}>
+                <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: "0.14em", color: "#0d9488" }}>ULTRA-FRESH SHAMPOO</div>
+                <div style={{ fontSize: 26, fontWeight: 900, marginTop: 4, marginBottom: 14, borderBottom: "2px solid #cbd5e1", paddingBottom: 8 }}>
+                  INGREDIENTS
+                </div>
+                <div style={{ fontSize: 16, lineHeight: 1.55, fontWeight: 600, color: "#334155" }}>
+                  Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine,{" "}
+                  <span style={{ backgroundColor: insT > 0.8 ? "#fef08a" : "transparent", padding: "1px 4px", borderRadius: 4, fontWeight: 800 }}>
+                    Methylchloroisothiazolinone
+                  </span>
+                  , Methylisothiazolinone, Sodium Chloride, Citric Acid, Fragrance.
+                </div>
+                <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, color: "#64748b", textAlign: "right" }}>
+                  Reading time: 14 minutes • 0 Wi-Fi
+                </div>
+              </div>
+            </div>
+          )}
+
+          {visualInsert === "venmo_vs_cash" && (
+            <div style={{ display: "flex", gap: 28, alignItems: "stretch" }}>
+              <div
+                style={{
+                  width: 320,
+                  padding: "26px 26px",
+                  borderRadius: 26,
+                  background: "linear-gradient(160deg, #064e3b 0%, #022c22 100%)",
+                  border: "3px solid #34d399",
+                  color: "#ecfdf5",
+                  boxShadow: "0 20px 50px rgba(0,0,0,0.6)",
+                  opacity: insT < 2.2 ? 1 : 0.45,
+                  transform: `scale(${insT < 2.2 ? 1.03 : 0.96})`,
+                }}
+              >
+                <div style={{ fontSize: 14, fontWeight: 800, letterSpacing: "0.14em", color: "#6ee7b7" }}>BEFORE</div>
+                <div style={{ fontSize: 44, fontWeight: 900, marginTop: 8 }}>$50.00</div>
+                <div style={{ fontSize: 18, fontWeight: 700, marginTop: 10, color: "#a7f3d0" }}>3 Taps • Instant Send</div>
+                <div style={{ marginTop: 18, padding: "10px 14px", borderRadius: 12, background: "rgba(52,211,153,0.22)", fontSize: 22, fontWeight: 900, textAlign: "center" }}>
+                  ⚡ 4 SECONDS
+                </div>
+              </div>
+              <div
+                style={{
+                  width: 320,
+                  padding: "26px 26px",
+                  borderRadius: 26,
+                  background: "linear-gradient(160deg, #7f1d1d 0%, #450a0a 100%)",
+                  border: "3px solid #f87171",
+                  color: "#fef2f2",
+                  boxShadow: "0 20px 50px rgba(0,0,0,0.6)",
+                  opacity: insT >= 1.5 ? 1 : 0.35,
+                  transform: `scale(${insT >= 1.5 ? 1.04 : 0.95})`,
+                }}
+              >
+                <div style={{ fontSize: 14, fontWeight: 800, letterSpacing: "0.14em", color: "#fca5a5" }}>NOW (NO INTERNET)</div>
+                <div style={{ fontSize: 24, fontWeight: 900, marginTop: 12 }}>Bank Passbook Line</div>
+                <div style={{ fontSize: 18, fontWeight: 700, marginTop: 6, color: "#fecaca" }}>+ Envelope + Bus Ride</div>
+                <div style={{ marginTop: 22, padding: "10px 14px", borderRadius: 12, background: "rgba(248,113,113,0.25)", fontSize: 22, fontWeight: 900, textAlign: "center" }}>
+                  🚌 90 MINUTES
+                </div>
+              </div>
+            </div>
+          )}
+
+          {visualInsert === "no_bus_tracker" && (
+            <div
+              style={{
+                width: 340,
+                padding: "28px 28px",
+                borderRadius: 34,
+                background: "linear-gradient(160deg, #1e293b 0%, #0f172a 100%)",
+                border: "6px solid #334155",
+                color: "#f8fafc",
+                textAlign: "center",
+                boxShadow: "0 24px 64px rgba(0,0,0,0.7)",
+              }}
+            >
+              <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: "0.14em", color: "#fbbf24" }}>BUS 42 LIVE TRACKER</div>
+              <div style={{ fontSize: 64, fontWeight: 900, margin: "16px 0", color: "#f87171" }}>??? MIN</div>
+              <div style={{ padding: "12px 16px", borderRadius: 14, background: "rgba(239,68,68,0.22)", border: "2px solid #ef4444", fontSize: 16, fontWeight: 800 }}>
+                NO GPS SIGNAL • LOOK DOWN ROAD
+              </div>
+            </div>
+          )}
+
+          {visualInsert === "calendar_birthday" && (
+            <div
+              style={{
+                width: 440,
+                padding: "26px 30px",
+                borderRadius: 24,
+                background: "#fffdf7",
+                border: "5px solid #dc2626",
+                color: "#1e293b",
+                boxShadow: "0 24px 64px rgba(0,0,0,0.65)",
+                transform: `scale(${0.96 + Math.min(1, insT * 0.2) * 0.08})`,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "3px solid #e2e8f0", paddingBottom: 10 }}>
+                <span style={{ fontSize: 28, fontWeight: 900, color: "#b91c1c" }}>OCTOBER</span>
+                <span style={{ fontSize: 15, fontWeight: 800, color: "#64748b" }}>PAPER REMINDERS ONLY</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 18, textAlign: "center" }}>
+                {["15", "16", "17", "18"].map((day) => (
+                  <div
+                    key={day}
+                    style={{
+                      padding: "16px 8px",
+                      borderRadius: 14,
+                      background: day === "18" ? "#fef2f2" : "#f1f5f9",
+                      border: day === "18" ? "4px solid #dc2626" : "2px solid #cbd5e1",
+                      fontSize: 26,
+                      fontWeight: 900,
+                      color: day === "18" ? "#dc2626" : "#334155",
+                      transform: day === "18" ? `scale(${1 + Math.sin(insT * 8) * 0.06})` : "none",
+                    }}
+                  >
+                    {day}
+                    {day === "18" && <div style={{ fontSize: 11, fontWeight: 800, marginTop: 4 }}>🎂 B-DAY!</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Top-Left Animated Timer / Context Badge (reference6 "23:04 | 11 MIN" style!) */}
+      {hudBadge && (
+        <div
+          style={{
+            position: "absolute",
+            top: "10.5%",
+            left: "3.5%",
+            backgroundColor: "rgba(15, 23, 42, 0.86)",
+            border: "2px solid rgba(251, 191, 36, 0.85)",
+            borderRadius: 18,
+            padding: "10px 18px",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            color: "#f8fafc",
+            fontFamily: "'Segoe UI', Inter, Arial, sans-serif",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.45)",
+          }}
+        >
+          <span style={{ fontSize: 26 }}>{hudBadge.icon}</span>
+          <div>
+            <div style={{ fontSize: 19, fontWeight: 900, letterSpacing: "0.04em", color: "#fde047" }}>{hudBadge.title}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", color: "#cbd5e1", textTransform: "uppercase" }}>{hudBadge.subtitle}</div>
           </div>
         </div>
       )}
