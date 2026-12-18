@@ -12,16 +12,43 @@ import { buildSetEOfficeLibrary, SetEOfficeLibraryRig } from "../worlds/ep2/setE
 import { buildSetFLocalShop, SetFLocalShopRig } from "../worlds/ep2/setFLocalShop";
 import { buildSetGLivingRoom, SetGLivingRoomRig } from "../worlds/ep2/setGLivingRoom";
 import { EP2_SCENES } from "../projects/ep2-no-internet/ep2DirectorTimeline";
-import { CameraKeyframe, Ep2MoodId, Ep2SceneSegment, HeroActionCue } from "../projects/ep2-no-internet/ep2TimelineTypes";
+import {
+  CameraEase,
+  CameraKeyframe,
+  Ep2MoodId,
+  Ep2SceneSegment,
+  HeroActionCue,
+  PhoneInsertMode,
+} from "../projects/ep2-no-internet/ep2TimelineTypes";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smoothstep = (x: number) => {
   const t = clamp01(x);
   return t * t * (3 - 2 * t);
 };
+const applyEase = (x: number, ease: CameraEase = "smooth") => {
+  const t = clamp01(x);
+  if (ease === "linear") return t;
+  if (ease === "easeOut") return 1 - (1 - t) * (1 - t) * (1 - t);
+  if (ease === "easeIn") return t * t * t;
+  return t * t * (3 - 2 * t);
+};
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerpAngle = (a: number, b: number, t: number) => {
+  let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return a + diff * t;
+};
 
-function sampleCameraPath(path: CameraKeyframe[], t: number) {
+function sampleCameraPath(path: CameraKeyframe[], t: number): {
+  pos: THREE.Vector3;
+  look: THREE.Vector3;
+  fov: number;
+  aperture: number;
+  maxblur: number;
+  phoneInsert?: PhoneInsertMode;
+  insertLocalT: number;
+} {
   if (path.length === 0) {
     return {
       pos: new THREE.Vector3(0, 2, 5),
@@ -29,6 +56,7 @@ function sampleCameraPath(path: CameraKeyframe[], t: number) {
       fov: 44,
       aperture: 0,
       maxblur: 0.008,
+      insertLocalT: 0,
     };
   }
   if (t <= path[0].t || path.length === 1) {
@@ -39,6 +67,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number) {
       fov: k.fov ?? 44,
       aperture: k.aperture ?? 0,
       maxblur: k.maxblur ?? 0.01,
+      phoneInsert: k.phoneInsert,
+      insertLocalT: Math.max(0, t - k.t),
     };
   }
   const last = path[path.length - 1];
@@ -49,13 +79,28 @@ function sampleCameraPath(path: CameraKeyframe[], t: number) {
       fov: last.fov ?? 44,
       aperture: last.aperture ?? 0,
       maxblur: last.maxblur ?? 0.01,
+      phoneInsert: last.phoneInsert,
+      insertLocalT: Math.max(0, t - last.t),
     };
   }
   for (let i = 0; i < path.length - 1; i++) {
     const a = path[i];
     const b = path[i + 1];
-    if (t >= a.t && t <= b.t) {
-      const u = smoothstep((t - a.t) / Math.max(0.001, b.t - a.t));
+    if (t >= a.t && t < b.t) {
+      // If the NEXT keyframe is a hard cinema cut, HOLD on `a` (no slow drift into a cut!)
+      if (b.cut) {
+        return {
+          pos: new THREE.Vector3(...a.pos),
+          look: new THREE.Vector3(...a.look),
+          fov: a.fov ?? 44,
+          aperture: a.aperture ?? 0,
+          maxblur: a.maxblur ?? 0.01,
+          phoneInsert: a.phoneInsert,
+          insertLocalT: t - a.t,
+        };
+      }
+      const rawU = (t - a.t) / Math.max(0.001, b.t - a.t);
+      const u = applyEase(rawU, a.ease ?? "smooth");
       return {
         pos: new THREE.Vector3(
           lerp(a.pos[0], b.pos[0], u),
@@ -70,6 +115,8 @@ function sampleCameraPath(path: CameraKeyframe[], t: number) {
         fov: lerp(a.fov ?? 44, b.fov ?? 44, u),
         aperture: lerp(a.aperture ?? 0, b.aperture ?? 0, u),
         maxblur: lerp(a.maxblur ?? 0.01, b.maxblur ?? 0.01, u),
+        phoneInsert: a.phoneInsert,
+        insertLocalT: t - a.t,
       };
     }
   }
@@ -79,12 +126,15 @@ function sampleCameraPath(path: CameraKeyframe[], t: number) {
     fov: last.fov ?? 44,
     aperture: last.aperture ?? 0,
     maxblur: last.maxblur ?? 0.01,
+    phoneInsert: last.phoneInsert,
+    insertLocalT: Math.max(0, t - last.t),
   };
 }
 
 function sampleHeroCue(cues: HeroActionCue[], t: number): {
   pos: [number, number, number];
   rotY: number;
+  pose: HeroActionCue["pose"];
   cue: HeroActionCue;
 } {
   let active = cues[0];
@@ -95,26 +145,35 @@ function sampleHeroCue(cues: HeroActionCue[], t: number): {
       next = i + 1 < cues.length ? cues[i + 1] : null;
     }
   }
-  if (next && next.t - active.t > 0.01) {
-    const u = smoothstep((t - active.t) / (next.t - active.t));
-    // Smoothly glide hero position when moving between cues inside the same set!
-    const distSq =
-      (next.pos[0] - active.pos[0]) ** 2 +
-      (next.pos[1] - active.pos[1]) ** 2 +
-      (next.pos[2] - active.pos[2]) ** 2;
-    if (distSq > 0.001 && active.pose === "walk") {
-      return {
-        pos: [
-          lerp(active.pos[0], next.pos[0], u),
-          lerp(active.pos[1], next.pos[1], u),
-          lerp(active.pos[2], next.pos[2], u),
-        ],
-        rotY: lerp(active.rotY, next.rotY, u),
-        cue: active,
-      };
+  if (next && !next.teleport && next.t - active.t > 0.05) {
+    const dx = next.pos[0] - active.pos[0];
+    const dy = next.pos[1] - active.pos[1];
+    const dz = next.pos[2] - active.pos[2];
+    const dist = Math.hypot(dx, dy, dz);
+
+    if (dist > 0.06) {
+      const span = next.t - active.t;
+      // Explicit "walk" cue walks the whole span; otherwise auto-walk smoothly over the last portion so hero NEVER teleports!
+      const walkStart = active.pose === "walk" ? active.t : Math.max(active.t, next.t - Math.min(2.4, span * 0.55));
+      if (t >= walkStart) {
+        const u = smoothstep((t - walkStart) / Math.max(0.05, next.t - walkStart));
+        const travelRotY = Math.atan2(dx, dz);
+        // Face travel direction while walking, smoothly turning into arrival rotY at the end
+        const rot = u > 0.82 ? lerpAngle(travelRotY, next.rotY, (u - 0.82) / 0.18) : lerpAngle(active.rotY, travelRotY, Math.min(1, u * 4.5));
+        return {
+          pos: [
+            lerp(active.pos[0], next.pos[0], u),
+            lerp(active.pos[1], next.pos[1], u),
+            lerp(active.pos[2], next.pos[2], u),
+          ],
+          rotY: rot,
+          pose: "walk",
+          cue: active,
+        };
+      }
     }
   }
-  return { pos: active.pos, rotY: active.rotY, cue: active };
+  return { pos: active.pos, rotY: active.rotY, pose: active.pose, cue: active };
 }
 
 interface Handles {
@@ -369,18 +428,18 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     else if (activeScene.set === "setG") h.setG?.update(t);
 
     // 4. Drive Hero Position, Pose, Props, Face Rig & Stage 4 VFX!
-    const { pos, rotY, cue } = sampleHeroCue(activeScene.heroCues, t);
+    const { pos, rotY, pose, cue } = sampleHeroCue(activeScene.heroCues, t);
     const busBounceY = activeScene.set === "setC" && h.setC ? h.setC.busBodyGroup.position.y + 0.16 : 0;
     heroHolder.position.set(pos[0], pos[1] + busBounceY, pos[2]);
     heroHolder.rotation.set(0, rotY, 0);
 
-    applyHeroPose(hero, cue.pose, t);
+    applyHeroPose(hero, pose, t);
 
-    const showPhone = cue.pose === "phone_glow" || cue.pose === "panic_burst";
+    const showPhone = Boolean(cue.holdPhone) || pose === "phone_glow" || pose === "panic_burst";
     propsKit.phoneGroup.visible = showPhone;
-    propsKit.cashEnvelopeGroup.visible = cue.pose === "cash_envelope";
-    propsKit.bookGroup.visible = cue.pose === "reading_book";
-    propsKit.setPhoneScreen(cue.pose === "panic_burst" ? "notifications" : "no_service");
+    propsKit.cashEnvelopeGroup.visible = pose === "cash_envelope";
+    propsKit.bookGroup.visible = pose === "reading_book";
+    propsKit.setPhoneScreen(pose === "panic_burst" ? "notifications" : "no_service");
     propsKit.phoneLight.intensity = showPhone ? (mood === "dark_coldopen" || mood === "warm_night" ? 1.35 : 0.42) : 0;
 
     // Natural auto-blink + expressive lip-sync
@@ -429,9 +488,149 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
   const fadeInSec = activeScene.fadeInSec ?? 0;
   const blackFadeOpacity = fadeInSec > 0 ? 1 - clamp01(localT / fadeInSec) : 0;
 
+  // Macro Smartphone Screen Insert (reference6 0:16 style full-frame phone closeup!)
+  const camMeta = sampleCameraPath(activeScene.cameraPath, t);
+  const phoneInsert = camMeta.phoneInsert;
+  const insT = camMeta.insertLocalT;
+  const airplaneOn = phoneInsert === "airplane_mode" && insT > 0.55 && insT < 1.55;
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#050508" }}>
       <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
+
+      {/* Macro Smartphone Screen Insert Overlay (sharp glowing phone over blurred dark room!) */}
+      {phoneInsert && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "radial-gradient(circle at center, rgba(10,16,36,0.58) 0%, rgba(5,7,14,0.88) 100%)",
+            backdropFilter: "blur(8px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              width: 310,
+              height: 560,
+              borderRadius: 42,
+              background: "linear-gradient(160deg, #1b2236 0%, #0b1020 100%)",
+              border: "7px solid #2b3348",
+              boxShadow: "0 24px 70px rgba(0,0,0,0.75), 0 0 48px rgba(56, 189, 248, 0.22)",
+              padding: "22px 24px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              color: "#f8fafc",
+              fontFamily: "'Segoe UI', Inter, Arial, sans-serif",
+              transform: `scale(${0.96 + Math.min(1, insT * 0.14) * 0.08}) rotate(${Math.sin(insT * 1.4) * 0.8}deg)`,
+            }}
+          >
+            {/* Status Bar */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 15, fontWeight: 700, opacity: 0.9 }}>
+              <span style={{ color: "#f87171" }}>{airplaneOn ? "✈ AIRPLANE" : "No Service"}</span>
+              <div style={{ width: 68, height: 18, borderRadius: 12, backgroundColor: "#05070e" }} />
+              <span style={{ color: "#94a3b8" }}>84%</span>
+            </div>
+
+            {phoneInsert === "no_service" && (
+              <div style={{ textAlign: "center", marginTop: -24 }}>
+                <div style={{ fontSize: 16, letterSpacing: "0.14em", color: "#94a3b8", fontWeight: 600 }}>TUESDAY, OCT 14</div>
+                <div style={{ fontSize: 82, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "#e0f2fe" }}>7:02</div>
+                <div
+                  style={{
+                    marginTop: 34,
+                    padding: "18px 16px",
+                    borderRadius: 20,
+                    background: "rgba(220, 38, 38, 0.22)",
+                    border: "2px solid rgba(248, 113, 113, 0.85)",
+                    boxShadow: "0 0 28px rgba(239, 68, 68, 0.35)",
+                  }}
+                >
+                  <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "0.08em", color: "#ffffff" }}>NO SERVICE</div>
+                  <div style={{ fontSize: 14, marginTop: 6, color: "#fecaca", fontWeight: 600 }}>
+                    {insT < 1.2 ? "No Loading Circle • 0 Bars" : "Cellular & Wi-Fi Unreachable"}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {phoneInsert === "airplane_mode" && (
+              <div style={{ marginTop: -12 }}>
+                <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 18, color: "#e2e8f0" }}>Settings</div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "16px 18px",
+                    borderRadius: 16,
+                    background: "rgba(255,255,255,0.08)",
+                    marginBottom: 14,
+                  }}
+                >
+                  <span style={{ fontSize: 18, fontWeight: 700 }}>✈ Airplane Mode</span>
+                  <div
+                    style={{
+                      width: 56,
+                      height: 30,
+                      borderRadius: 99,
+                      backgroundColor: airplaneOn ? "#f59e0b" : "#334155",
+                      padding: 3,
+                      display: "flex",
+                      justifyContent: airplaneOn ? "flex-end" : "flex-start",
+                    }}
+                  >
+                    <div style={{ width: 24, height: 24, borderRadius: "50%", backgroundColor: "#ffffff" }} />
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "14px 18px",
+                    borderRadius: 16,
+                    background: "rgba(255,255,255,0.05)",
+                    marginBottom: 24,
+                  }}
+                >
+                  <span style={{ fontSize: 16, color: "#cbd5e1" }}>Wi-Fi</span>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: "#f87171" }}>Unable to Join</span>
+                </div>
+                <div style={{ textAlign: "center", fontSize: 15, fontWeight: 700, color: "#fca5a5" }}>
+                  {airplaneOn ? "Resetting radios..." : "Still No Service"}
+                </div>
+              </div>
+            )}
+
+            {phoneInsert === "call_failed" && (
+              <div style={{ textAlign: "center", marginTop: -16 }}>
+                <div style={{ fontSize: 15, color: "#94a3b8", fontWeight: 600 }}>CALLING...</div>
+                <div style={{ fontSize: 26, fontWeight: 800, marginTop: 6, color: "#f8fafc" }}>Internet Provider</div>
+                <div style={{ fontSize: 16, color: "#94a3b8", marginTop: 4 }}>1-800-NET-HELP</div>
+                <div
+                  style={{
+                    marginTop: 46,
+                    padding: "18px 16px",
+                    borderRadius: 18,
+                    background: "rgba(220, 38, 38, 0.26)",
+                    border: "2px solid #ef4444",
+                  }}
+                >
+                  <div style={{ fontSize: 24, fontWeight: 900, color: "#ffffff" }}>CALL FAILED</div>
+                  <div style={{ fontSize: 14, color: "#fecaca", marginTop: 6 }}>No Carrier Line Detected</div>
+                </div>
+              </div>
+            )}
+
+            {/* Home indicator bar */}
+            <div style={{ width: 112, height: 5, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.35)", margin: "0 auto" }} />
+          </div>
+        </div>
+      )}
 
       {/* 2.35:1 Film Letterbox Bars */}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "5.2%", backgroundColor: "#050508" }} />

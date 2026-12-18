@@ -1,0 +1,95 @@
+name: Render Episode 2 — Act 1 Fast (4-Way Parallel + Audio)
+
+on:
+  workflow_dispatch:
+    inputs:
+      crf:
+        description: "H.264 quality (18 = crisp YouTube HD, 20 = faster)"
+        required: false
+        default: "18"
+
+jobs:
+  render-act1-chunks:
+    name: Render Act 1 Chunk ${{ matrix.chunk.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+          - { id: "1", frames: "0-762" }
+          - { id: "2", frames: "763-1525" }
+          - { id: "3", frames: "1526-2288" }
+          - { id: "4", frames: "2289-3051" }
+    steps:
+      - name: Checkout whatif-studio
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Render Ep2Act1 frames ${{ matrix.chunk.frames }}
+        run: |
+          START=$(date +%s)
+          npx remotion render src/index.ts Ep2Act1 "act1-chunk-${{ matrix.chunk.id }}.mp4" \
+            --frames=${{ matrix.chunk.frames }} \
+            --gl=swangle \
+            --concurrency=4 \
+            --crf=${{ inputs.crf || '18' }} \
+            --muted \
+            --timeout=180000
+          END=$(date +%s)
+          echo "Rendered chunk ${{ matrix.chunk.id }} in $((END - START)) seconds!"
+
+      - name: Upload chunk ${{ matrix.chunk.id }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: act1-chunk-${{ matrix.chunk.id }}
+          path: act1-chunk-${{ matrix.chunk.id }}.mp4
+          retention-days: 3
+
+  stitch-act1:
+    name: Stitch Act 1 Master MP4 (with Audio)
+    needs: render-act1-chunks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audio master
+        uses: actions/checkout@v4
+
+      - name: Download Act 1 chunks
+        uses: actions/download-artifact@v4
+        with:
+          path: chunks
+
+      - name: Stitch Act 1 + Master Audio (FFmpeg)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          cat << 'EOF' > concat.txt
+          file 'chunks/act1-chunk-1/act1-chunk-1.mp4'
+          file 'chunks/act1-chunk-2/act1-chunk-2.mp4'
+          file 'chunks/act1-chunk-3/act1-chunk-3.mp4'
+          file 'chunks/act1-chunk-4/act1-chunk-4.mp4'
+          EOF
+
+          ffmpeg -y -f concat -safe 0 -i concat.txt \
+            -i public/ep2-no-internet-mix.wav \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy -c:a aac -b:a 192k \
+            -t 101.74 -movflags +faststart \
+            Ep2Act1-v2-cinema.mp4
+
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_name,width,height,r_frame_rate \
+            -of default=noprint_wrappers=1 Ep2Act1-v2-cinema.mp4
+
+      - name: Upload Ep2Act1-v2-cinema.mp4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ep2Act1-v2-cinema
+          path: Ep2Act1-v2-cinema.mp4
+          retention-days: 14

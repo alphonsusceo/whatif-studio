@@ -5,6 +5,9 @@ import { FloatingFxMode } from "../../engine/heroPropsAndBubbles";
 export type Ep2SetId = "setA" | "setB" | "setC" | "setD" | "setE" | "setF" | "setG";
 export type Ep2MoodId = "dark_coldopen" | "morning_day" | "warm_night" | "chaos_overcast" | "sunny_day" | "evening_neon" | "golden_sunset" | "starry_night";
 
+export type CameraEase = "smooth" | "easeOut" | "easeIn" | "linear";
+export type PhoneInsertMode = "no_service" | "airplane_mode" | "call_failed";
+
 export interface CameraKeyframe {
   /** Global video timestamp in seconds */
   t: number;
@@ -14,6 +17,12 @@ export interface CameraKeyframe {
   /** Depth-of-field bokeh aperture (0 = crisp wide, 0.0024-0.0032 = creamy close-up bokeh!) */
   aperture?: number;
   maxblur?: number;
+  /** If true, hard-cut instantaneously to this angle at timestamp t (reference6 cinema rhythm!) */
+  cut?: boolean;
+  /** Motion curve from THIS keyframe to the next keyframe */
+  ease?: CameraEase;
+  /** Optional full-frame macro smartphone insert (like reference6 0:16 phone closeup!) */
+  phoneInsert?: PhoneInsertMode;
 }
 
 export interface HeroActionCue {
@@ -24,6 +33,10 @@ export interface HeroActionCue {
   expr: HeroExpression;
   vfx?: FloatingFxMode;
   talk?: boolean;
+  /** Explicitly show smartphone in right hand (even during walk or waving_taxi) */
+  holdPhone?: boolean;
+  /** Only set true across an intentional hard cinema cut to a different spot */
+  teleport?: boolean;
 }
 
 export interface Ep2SceneSegment {

@@ -67,6 +67,7 @@ jobs:
 
       - name: Stitch 4 Acts + Uncut 48kHz Master Audio (FFmpeg)
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           cat << 'EOF' > concat.txt
           file 'rendered-acts/Ep2Act1-mp4/Ep2Act1.mp4'
           file 'rendered-acts/Ep2Act2A-mp4/Ep2Act2A.mp4'

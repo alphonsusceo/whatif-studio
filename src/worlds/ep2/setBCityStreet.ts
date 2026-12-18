@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { buildWhatIfCharacter, WhatIfCharacterRig } from "../../engine/character";
 import { porcelainMat } from "../../engine/heroMaterials";
 import { clayMat, createStylizedMesh } from "../../engine/materials";
 import { buildPixarSkyAndClouds, buildStylizedTree, PixarSkyRig } from "./ep2SkyAndTrees";
@@ -634,6 +635,151 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   hydrant.add(hBody, hCap);
   root.add(hydrant);
 
+  // =========================================================================
+  // 7. LIVING DOWNTOWN CROWD (Frozen Phone-Starers, Delivery Rider, Café Barista,
+  //    5-Person Bank/ATM Queue & Animated Pedestrians — ZERO Ghost Town!)
+  // =========================================================================
+  const crowdGroup = new THREE.Group();
+  const darkPhoneGeo = new THREE.BoxGeometry(0.09, 0.17, 0.016);
+  const darkPhoneMat = new THREE.MeshStandardMaterial({ color: "#141824", roughness: 0.2, metalness: 0.6 });
+  const deadScreenGeo = new THREE.PlaneGeometry(0.078, 0.15);
+  const deadScreenMat = new THREE.MeshStandardMaterial({ color: "#1e293b", emissive: "#475569", emissiveIntensity: 0.25 });
+
+  const makeHeldPhone = () => {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(darkPhoneGeo, darkPhoneMat);
+    const s = new THREE.Mesh(deadScreenGeo, deadScreenMat);
+    s.position.z = 0.009;
+    g.add(b, s);
+    return g;
+  };
+
+  interface AnimatedNpc {
+    rig: WhatIfCharacterRig;
+    role: "phone_stare" | "queue" | "barista" | "walker";
+    baseX: number;
+    baseZ: number;
+    baseRotY: number;
+    phase: number;
+    walkRange?: number;
+    walkSpeed?: number;
+  }
+  const npcs: AnimatedNpc[] = [];
+
+  // A. Frozen Sidewalk Citizens staring at dead phones + Stranded Delivery Rider!
+  const streetFolks: Array<{
+    x: number;
+    z: number;
+    rotY: number;
+    skin: string;
+    color: string;
+    pants: string;
+    style: "hoodie" | "student" | "teacher";
+    hair: "none" | "bun" | "teacher_sides";
+    hairCol?: string;
+    glasses?: boolean;
+    deliveryPack?: boolean;
+  }> = [
+    { x: -12.6, z: -3.2, rotY: 0.35, skin: "#f1e3d3", color: "#d95d46", pants: "#374151", style: "hoodie", hair: "bun", hairCol: "#3b2720" },
+    { x: -7.2, z: -3.5, rotY: -0.25, skin: "#e8c4a0", color: "#2d8a68", pants: "#2e3545", style: "student", hair: "none", glasses: true },
+    // Stranded Delivery Rider on curb near crosswalk with bright orange thermal backpack!
+    { x: -5.3, z: -2.55, rotY: 0.55, skin: "#d6a77a", color: "#f59e0b", pants: "#1f2937", style: "hoodie", hair: "none", deliveryPack: true },
+    { x: -3.9, z: -3.6, rotY: 0.15, skin: "#f5e6d8", color: "#8b5cf6", pants: "#3b3f52", style: "student", hair: "bun", hairCol: "#1e1b24" },
+    { x: 4.5, z: -3.4, rotY: -0.45, skin: "#c9946b", color: "#0d9488", pants: "#334155", style: "teacher", hair: "teacher_sides", hairCol: "#475569", glasses: true },
+    { x: 8.8, z: -3.6, rotY: -0.20, skin: "#f0d8c0", color: "#e11d48", pants: "#374151", style: "hoodie", hair: "none" },
+  ];
+
+  streetFolks.forEach((f, idx) => {
+    const rig = buildWhatIfCharacter({
+      skinColor: f.skin,
+      outfitStyle: f.style,
+      outfitColor: f.color,
+      pantsColor: f.pants,
+      hairStyle: f.hair,
+      hairColor: f.hairCol,
+      glasses: f.glasses,
+    });
+    rig.root.position.set(f.x, 0.18, f.z);
+    rig.root.rotation.y = f.rotY;
+    // Attach dead smartphone cleanly inside right white mitten palm!
+    const ph = makeHeldPhone();
+    ph.position.set(0.0, -0.26, 0.08);
+    ph.rotation.set(-0.35, 0, 0);
+    rig.rightElbow.add(ph);
+
+    if (f.deliveryPack) {
+      const pack = createStylizedMesh(
+        new THREE.BoxGeometry(0.42, 0.46, 0.30),
+        clayMat("#ea580c", { roughness: 0.6 }),
+        { outline: 0.005 }
+      );
+      pack.position.set(0, 0.34, -0.24);
+      rig.torso.add(pack);
+    }
+
+    crowdGroup.add(rig.root);
+    npcs.push({ rig, role: "phone_stare", baseX: f.x, baseZ: f.z, baseRotY: f.rotY, phase: idx * 1.3 });
+  });
+
+  // B. Café Barista inside Bean & Brew (visible right behind the pickup counter & glass!)
+  const barista = buildWhatIfCharacter({
+    skinColor: "#f2d6bc",
+    outfitStyle: "teacher",
+    outfitColor: "#3f6212",
+    pantsColor: "#1f2937",
+    hairStyle: "bun",
+    hairColor: "#4a2c1d",
+  });
+  barista.root.position.set(-8.65, 0.22, -6.55);
+  barista.root.rotation.y = 0.08;
+  crowdGroup.add(barista.root);
+  npcs.push({ rig: barista, role: "barista", baseX: -8.65, baseZ: -6.55, baseRotY: 0.08, phase: 0.4 });
+
+  // C. 5-Person Frustrated Queue lined up outside City Bank & ATM Alcove!
+  // ATM Alcove is at world x = -1.8 + 2.72 = 0.92, z = -8.5 + 2.66 = -5.84
+  const queueSpecs: Array<[number, number, number, string, string, "hoodie" | "student" | "teacher", "none" | "bun" | "teacher_sides"]> = [
+    [0.92, -4.75, Math.PI, "#f1e0cc", "#c2410c", "teacher", "teacher_sides"],
+    [0.98, -3.95, Math.PI + 0.08, "#d9a87c", "#0f766e", "hoodie", "none"],
+    [1.18, -3.22, Math.PI + 0.22, "#f4dfd0", "#be185d", "student", "bun"],
+    [1.62, -2.85, Math.PI + 0.55, "#e0b892", "#65a30d", "hoodie", "none"],
+    [2.18, -2.78, Math.PI + 0.95, "#f0d4b8", "#b45309", "student", "none"],
+  ];
+  queueSpecs.forEach(([qx, qz, qRot, skin, col, style, hair], idx) => {
+    const rig = buildWhatIfCharacter({
+      skinColor: skin,
+      outfitStyle: style,
+      outfitColor: col,
+      pantsColor: "#334155",
+      hairStyle: hair,
+      hairColor: "#292524",
+    });
+    rig.root.position.set(qx, 0.18, qz);
+    rig.root.rotation.y = qRot;
+    crowdGroup.add(rig.root);
+    npcs.push({ rig, role: "queue", baseX: qx, baseZ: qz, baseRotY: qRot, phase: idx * 1.1 });
+  });
+
+  // D. 2 Walking Background Pedestrians along the foreground sidewalk so the city breathes!
+  const walkers: Array<[number, number, string, string, number, number]> = [
+    [-8.0, 7.1, "#f2dcc6", "#65a30d", 10.0, 0.35],
+    [7.5, 7.6, "#d4a276", "#9333ea", -10.0, 0.28],
+  ];
+  walkers.forEach(([wx, wz, skin, col, range, spd], idx) => {
+    const rig = buildWhatIfCharacter({
+      skinColor: skin,
+      outfitStyle: "hoodie",
+      outfitColor: col,
+      pantsColor: "#1e293b",
+      hairStyle: idx === 0 ? "bun" : "none",
+      hairColor: "#27272a",
+    });
+    rig.root.position.set(wx, 0.18, wz);
+    crowdGroup.add(rig.root);
+    npcs.push({ rig, role: "walker", baseX: wx, baseZ: wz, baseRotY: range > 0 ? Math.PI / 2 : -Math.PI / 2, phase: idx * 2.1, walkRange: range, walkSpeed: spd });
+  });
+
+  root.add(crowdGroup);
+
   const setMood = (mood: SetBMood) => {
     const isEvening = mood === "evening_neon";
     sky.setSkyPreset(isEvening ? "night" : mood === "chaos_overcast" ? "overcast" : "daylight");
@@ -647,6 +793,52 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   const update = (t: number) => {
     sky.update(t);
     redTrafficMat.emissiveIntensity = 1.6 + Math.sin(t * 4.5) * 0.45;
+
+    // Animate every citizen so the street feels alive and expressive!
+    for (const npc of npcs) {
+      const { rig, role, phase } = npc;
+      if (role === "phone_stare") {
+        // Holding dead phone up, tapping/looking down worried, occasionally glancing around
+        rig.rightShoulder.rotation.set(-0.78 + Math.sin(t * 2.6 + phase) * 0.06, 0, -0.14);
+        rig.rightElbow.rotation.set(-0.92, 0, 0);
+        rig.leftShoulder.rotation.set(-0.22, 0, 0.12);
+        rig.leftElbow.rotation.set(-0.35 + Math.sin(t * 5.0 + phase) * 0.12, 0, 0);
+        rig.head.rotation.x = 0.26 + Math.sin(t * 1.4 + phase) * 0.08;
+        rig.head.rotation.y = Math.sin(t * 0.9 + phase) * 0.22;
+        rig.hips.position.y = 0.68 + Math.sin(t * 2.2 + phase) * 0.008;
+        rig.face.update({ expression: phase % 2 > 1 ? "shocked" : "worried" });
+      } else if (role === "barista") {
+        // Shaking head & gesturing toward the CASH ONLY sign!
+        rig.head.rotation.y = Math.sin(t * 4.2) * 0.24;
+        rig.rightShoulder.rotation.set(-0.85 + Math.sin(t * 3.5) * 0.18, 0, -0.35);
+        rig.rightElbow.rotation.set(-0.55, 0, 0);
+        rig.leftShoulder.rotation.set(-0.35, 0, 0.28);
+        rig.leftElbow.rotation.set(-0.65, 0, 0);
+        rig.face.update({ expression: "worried", talk: Math.max(0, Math.sin(t * 9.5) * 0.55) });
+      } else if (role === "queue") {
+        // Impatient bank queue: shifting weight, gesturing at ATM OFFLINE
+        rig.hips.position.y = 0.68 + Math.abs(Math.sin(t * 1.8 + phase)) * 0.015;
+        rig.head.rotation.y = Math.sin(t * 1.5 + phase) * 0.28;
+        rig.rightShoulder.rotation.set(-0.45 + Math.sin(t * 3.0 + phase) * 0.25, 0, -0.22);
+        rig.rightElbow.rotation.set(-0.72, 0, 0);
+        rig.face.update({ expression: phase < 1.5 ? "glare" : "worried" });
+      } else if (role === "walker") {
+        const range = npc.walkRange ?? 8;
+        const spd = npc.walkSpeed ?? 0.3;
+        const cyc = (t * spd + phase * 0.2) % 2;
+        const goingForward = cyc < 1;
+        const frac = goingForward ? cyc : 2 - cyc;
+        rig.root.position.x = npc.baseX + range * frac;
+        rig.root.rotation.y = (range > 0 ? 1 : -1) * (goingForward ? Math.PI / 2 : -Math.PI / 2);
+        const w = t * 6.8 + phase;
+        rig.leftHip.rotation.x = Math.sin(w) * 0.45;
+        rig.rightHip.rotation.x = -Math.sin(w) * 0.45;
+        rig.leftShoulder.rotation.x = -Math.sin(w) * 0.35;
+        rig.rightShoulder.rotation.x = Math.sin(w) * 0.35;
+        rig.hips.position.y = 0.68 + Math.abs(Math.sin(w)) * 0.03;
+        rig.face.update({ expression: "worried" });
+      }
+    }
   };
 
   return {
