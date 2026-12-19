@@ -335,19 +335,19 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     // 2. Apply Cinematic Lighting Mood
     const mood: Ep2MoodId = activeScene.mood;
     if (mood === "dark_coldopen") {
-      // Reference6-calibrated midnight bedroom: moody indigo chiaroscuro without crushing YAVG < 60!
-      scene.background = new THREE.Color("#131a30");
-      (scene.fog as THREE.FogExp2).color.set("#131a30");
-      (scene.fog as THREE.FogExp2).density = 0.015;
-      hemi.color.set("#6a84bf");
-      hemi.groundColor.set("#1a1e33");
-      hemi.intensity = 0.48;
-      keyLight.color.set("#9ec0f2");
-      keyLight.intensity = 0.62;
-      rimLight.color.set("#a8c8ff");
+      // Reference6-calibrated midnight bedroom: moody indigo chiaroscuro calibrated to YAVG 115-140!
+      scene.background = new THREE.Color("#161f38");
+      (scene.fog as THREE.FogExp2).color.set("#161f38");
+      (scene.fog as THREE.FogExp2).density = 0.014;
+      hemi.color.set("#7d98d4");
+      hemi.groundColor.set("#232844");
+      hemi.intensity = 0.60;
+      keyLight.color.set("#abc9f5");
+      keyLight.intensity = 0.78;
+      rimLight.color.set("#b4d0ff");
       rimLight.intensity = 0.95;
-      engine.attachEnvironment(scene, 0.14);
-      engine.setExposure(0.94);
+      engine.attachEnvironment(scene, 0.16);
+      engine.setExposure(0.96);
       h.setA?.setMood("dark_coldopen");
     } else if (mood === "warm_night") {
       scene.background = new THREE.Color("#1a1529");
@@ -454,7 +454,7 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     heroHolder.position.set(pos[0], pos[1] + busBounceY, pos[2]);
     heroHolder.rotation.set(0, rotY, 0);
 
-    applyHeroPose(hero, pose, t);
+    applyHeroPose(hero, pose, t, Math.max(0, t - cue.t));
 
     const showPhone =
       Boolean(cue.holdPhone) ||
@@ -467,11 +467,21 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
       pose === "tap_phone_pay" ||
       pose === "panic_burst";
     propsKit.phoneGroup.visible = showPhone;
+    // Never show pocket phone when Hero is already holding a phone OR in front-facing/bent poses where it clips the hoodie!
+    hero.setPocketPhoneVisible(
+      !showPhone &&
+        pose !== "pat_pockets" &&
+        pose !== "slump_defeated" &&
+        pose !== "determined_chin_up" &&
+        pose !== "lean_listen" &&
+        pose !== "unplug_router" &&
+        pose !== "shrug"
+    );
     propsKit.cashEnvelopeGroup.visible = pose === "cash_envelope";
     propsKit.bookGroup.visible = pose === "reading_book";
     propsKit.setPhoneScreen(pose === "panic_burst" ? "notifications" : "no_service");
-    // Controlled soft cyan phone fill (0.18 in dark mode = zero #FFFFFF chest/chin blowout!)
-    propsKit.phoneLight.intensity = showPhone ? (mood === "dark_coldopen" || mood === "warm_night" ? 0.18 : 0.10) : 0;
+    // Controlled soft cyan phone fill (0.11 in dark mode = zero #FFFFFF hoodie blowout; 0 outdoors in daylight!)
+    propsKit.phoneLight.intensity = showPhone && (mood === "dark_coldopen" || mood === "warm_night") ? 0.11 : 0;
 
     // Natural auto-blink + subtle alive eye-darts + expressive lip-sync
     const blinkCycle = t % 3.8;

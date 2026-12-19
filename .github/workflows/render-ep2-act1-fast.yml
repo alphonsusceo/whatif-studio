@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         chunk:
-          - { id: "1", frames: "0-762" }
-          - { id: "2", frames: "763-1525" }
-          - { id: "3", frames: "1526-2288" }
-          - { id: "4", frames: "2289-3051" }
+          - { id: "1", frames: "0-766" }
+          - { id: "2", frames: "767-1532" }
+          - { id: "3", frames: "1533-2298" }
+          - { id: "4", frames: "2299-3065" }
     steps:
       - name: Checkout whatif-studio
         uses: actions/checkout@v4
@@ -80,7 +80,7 @@ jobs:
             -i public/ep2-no-internet-mix.wav \
             -map 0:v:0 -map 1:a:0 \
             -c:v copy -c:a aac -b:a 192k \
-            -t 101.74 -movflags +faststart \
+            -t 102.20 -movflags +faststart \
             Ep2Act1-v2-cinema.mp4
 
           ffprobe -v error -show_entries format=duration,size \

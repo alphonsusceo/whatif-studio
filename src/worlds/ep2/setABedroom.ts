@@ -413,13 +413,16 @@ export function buildSetABedroom(): SetABedroomRig {
   const radio = new THREE.Group();
   radio.position.set(0.02, 1.14, 0.96);
   const radioBody = createStylizedMesh(new THREE.BoxGeometry(0.24, 0.28, 0.44), clayMat("#d97736"), { outline: 0.004 });
-  // Front face (-X) facing into the room: speaker grille + glowing amber frequency dial + 2 tuning knobs!
+  // Front face (-X) facing into the room: speaker grille + crisp amber frequency dial + 2 tuning knobs!
+  const radioDialTex = createSignTexture("AM 1040", "EMERGENCY RADIO", { bg: "#1c1917", fg: "#fbbf24", accent: "#ef4444" });
   const radioDial = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.36, 0.09),
+    new THREE.PlaneGeometry(0.36, 0.095),
     new THREE.MeshStandardMaterial({
-      map: createSignTexture("AM 1040", "EMERGENCY RADIO", { bg: "#1c1917", fg: "#fbbf24", accent: "#ef4444" }),
-      emissive: "#f59e0b",
-      emissiveIntensity: 0.95,
+      map: radioDialTex,
+      emissiveMap: radioDialTex,
+      emissive: "#ffb347",
+      emissiveIntensity: 0.42,
+      roughness: 0.55,
     })
   );
   radioDial.rotation.y = -Math.PI / 2;
@@ -437,8 +440,8 @@ export function buildSetABedroom(): SetABedroomRig {
     k.position.set(-0.13, -0.05, kz);
     radio.add(k);
   }
-  const radioGlow = new THREE.PointLight("#ffaa33", 0.65, 2.4, 2);
-  radioGlow.position.set(-0.24, 0.06, 0);
+  const radioGlow = new THREE.PointLight("#ffaa44", 0.52, 2.6, 2);
+  radioGlow.position.set(-0.38, 0.16, 0);
   const radioAnt = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.55, 8), clayMat("#dde2ec", { metalness: 0.8 }));
   radioAnt.position.set(0.03, 0.34, -0.14);
   radioAnt.rotation.x = -0.32;
@@ -446,6 +449,20 @@ export function buildSetABedroom(): SetABedroomRig {
 
   counter.add(cab, cTop, basin, faucet, spout, sinkDroplet, shampoo, shLabel, radio);
   root.add(counter);
+
+  // Atmospheric floating dust motes illuminated in the warm amber radio beam (Act 1C cinema polish!)
+  const dustMotes: Array<{ mesh: THREE.Mesh; baseX: number; baseY: number; baseZ: number; phase: number; speed: number }> = [];
+  const moteGeo = new THREE.SphereGeometry(0.008, 6, 6);
+  const moteMat = new THREE.MeshBasicMaterial({ color: "#fde68a", transparent: true, opacity: 0.42 });
+  for (let i = 0; i < 18; i++) {
+    const m = new THREE.Mesh(moteGeo, moteMat);
+    const bx = 2.15 + ((i * 37) % 100) / 100 * 1.15;
+    const by = 1.05 + ((i * 53) % 100) / 100 * 0.95;
+    const bz = 0.65 + ((i * 71) % 100) / 100 * 1.25;
+    m.position.set(bx, by, bz);
+    root.add(m);
+    dustMotes.push({ mesh: m, baseX: bx, baseY: by, baseZ: bz, phase: i * 1.17, speed: 0.35 + (i % 4) * 0.12 });
+  }
 
   // Potted Clay Indoor Plant in back-left corner
   const plant = new THREE.Group();
@@ -469,9 +486,9 @@ export function buildSetABedroom(): SetABedroomRig {
   const setMood = (mood: SetAMood) => {
     currentMood = mood;
     if (mood === "dark_coldopen") {
-      // Soft warm bedside lamp accent + indigo night chiaroscuro (zero crushed black!)
-      lampLight.intensity = 0.55;
-      lampShadeMat.emissiveIntensity = 0.45;
+      // Soft warm bedside lamp accent + indigo night chiaroscuro (calibrated to YAVG 115-140!)
+      lampLight.intensity = 0.78;
+      lampShadeMat.emissiveIntensity = 0.52;
       tvMat.emissiveIntensity = 0.85;
       billboardMats.forEach((m) => (m.emissiveIntensity = 0.25));
     } else if (mood === "morning_day") {
@@ -491,10 +508,37 @@ export function buildSetABedroom(): SetABedroomRig {
   setMood("dark_coldopen");
 
   const update = (t: number) => {
-    // Blinking red Wi-Fi router LED!
-    const blink = Math.sin(t * 6.5) > 0 ? 1 : 0.15;
-    routerLedMat.emissiveIntensity = blink * 2.5;
-    routerLedLight.intensity = (currentMood === "dark_coldopen" ? 1.3 : 0.55) * blink;
+    // Realistic Wi-Fi router LED cycle:
+    // t = 30.35s - 31.35s: UNPLUGGED (completely dead/off!)
+    // t = 31.35s - 31.78s: REPLUGGED boot-up amber/red flicker!
+    // Otherwise: stubborn blinking red error light!
+    if (t >= 30.35 && t < 31.35) {
+      routerLedMat.color.set("#28181a");
+      routerLedMat.emissive.set("#000000");
+      routerLedMat.emissiveIntensity = 0.0;
+      routerLedLight.intensity = 0.0;
+    } else if (t >= 31.35 && t < 31.78) {
+      const bootFlash = Math.sin((t - 31.35) * 42.0) > 0 ? 1 : 0.12;
+      routerLedMat.color.set("#fbbf24");
+      routerLedMat.emissive.set("#f59e0b");
+      routerLedMat.emissiveIntensity = bootFlash * 2.2;
+      routerLedLight.color.set("#f59e0b");
+      routerLedLight.intensity = (currentMood === "dark_coldopen" ? 1.1 : 0.5) * bootFlash;
+    } else {
+      const blink = Math.sin(t * 6.5) > 0 ? 1 : 0.12;
+      routerLedMat.color.set("#ff2a3c");
+      routerLedMat.emissive.set("#ff1a2c");
+      routerLedMat.emissiveIntensity = blink * 2.4;
+      routerLedLight.color.set("#ff2233");
+      routerLedLight.intensity = (currentMood === "dark_coldopen" ? 1.25 : 0.55) * blink;
+    }
+
+    // Drift atmospheric dust motes gently in the radio beam
+    for (const d of dustMotes) {
+      d.mesh.position.x = d.baseX + Math.sin(t * d.speed + d.phase) * 0.06;
+      d.mesh.position.y = d.baseY + Math.cos(t * (d.speed * 0.8) + d.phase) * 0.08;
+      d.mesh.position.z = d.baseZ + Math.sin(t * (d.speed * 0.6) + d.phase * 1.3) * 0.05;
+    }
 
     // Animated falling sink droplet
     const dropPhase = (t * 0.95) % 1.0;

@@ -196,19 +196,33 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   cashOnlySign.position.set(-1.35, 1.92, 2.46);
   cashOnlySign.rotation.z = -0.04;
 
-  // Sidewalk Pickup Counter + Glowing Red "DECLINED" Card Terminal
-  const extCounter = createStylizedMesh(new THREE.BoxGeometry(1.35, 1.02, 0.62), clayMat("#7d5034"), { outline: 0.004 });
-  extCounter.position.set(1.55, 0.51, 2.75);
-  const posScreen = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.32, 0.08),
-    new THREE.MeshStandardMaterial({
-      map: createSignTexture("DECLINED", "NO NETWORK", { bg: "#991b1b", fg: "#ffffff", accent: "#fecaca" }),
-      emissive: "#ef4444",
-      emissiveIntensity: 0.8,
-    })
-  );
-  posScreen.position.set(1.55, 1.20, 2.78);
+  // Sidewalk Pickup Counter (seated cleanly between mullions x=0.85..2.58, zero glass clipping!) + Glowing Red "DECLINED" Card Terminal
+  const extCounter = createStylizedMesh(new THREE.BoxGeometry(1.18, 1.02, 0.44), clayMat("#7d5034"), { outline: 0.004 });
+  extCounter.position.set(1.70, 0.51, 2.64);
+  const posScreenMat = new THREE.MeshStandardMaterial({
+    map: createSignTexture("DECLINED", "NO NETWORK", { bg: "#991b1b", fg: "#ffffff", accent: "#fecaca" }),
+    emissive: "#ef4444",
+    emissiveIntensity: 0.75,
+  });
+  const posScreen = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.08), posScreenMat);
+  posScreen.position.set(1.62, 1.20, 2.66);
   posScreen.rotation.x = -0.22;
+
+  // Animated Debit Card prop that taps the POS terminal on "Debit card? Declined." (t=63.9-65.5s!)
+  const debitCard = createStylizedMesh(
+    new THREE.BoxGeometry(0.22, 0.14, 0.012),
+    clayMat("#1d4ed8", { roughness: 0.32, metalness: 0.2 }),
+    { outline: 0.002 }
+  );
+  const cardChip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.045, 0.035, 0.016),
+    clayMat("#facc15", { roughness: 0.25, metalness: 0.7 })
+  );
+  cardChip.position.set(-0.055, 0.01, 0);
+  debitCard.add(cardChip);
+  debitCard.position.set(1.62, 1.18, 3.05);
+  debitCard.rotation.set(-0.35, 0.18, -0.12);
+  debitCard.visible = false;
 
   const cafeBanner = createStylizedMesh(
     new THREE.BoxGeometry(4.4, 0.88, 0.16),
@@ -222,7 +236,7 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   cafe.add(
     cBack, cLeft, cRight, cUpper, cRoof, cFloor,
     cIntCounter, cEspresso, cPastry, cMenu, cIntLight,
-    cGlass, cBaseKick, awningGroup, cashOnlySign, extCounter, posScreen, cafeBanner
+    cGlass, cBaseKick, awningGroup, cashOnlySign, extCounter, posScreen, debitCard, cafeBanner
   );
   root.add(cafe);
 
@@ -307,14 +321,14 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   atmCanopy.position.set(0, 2.28, 0.12);
   const atmFrame = createStylizedMesh(new THREE.BoxGeometry(1.18, 1.88, 0.28), clayMat("#2c3852"), { outline: 0.005 });
   atmFrame.position.set(0, 1.12, 0.04);
-  const atmScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.84, 0.54),
-    new THREE.MeshStandardMaterial({
-      map: createSignTexture("ATM OFFLINE", "NO NETWORK", { bg: "#1e1b4b", fg: "#f87171", accent: "#e2e8f0" }),
-      emissive: "#6366f1",
-      emissiveIntensity: 0.65,
-    })
-  );
+  const atmOnlineTex = createSignTexture("CITY BANK ATM", "CONNECTING...", { bg: "#064e3b", fg: "#34d399", accent: "#d1fae5" });
+  const atmOfflineTex = createSignTexture("ATM OFFLINE", "NO NETWORK", { bg: "#1e1b4b", fg: "#f87171", accent: "#e2e8f0" });
+  const atmScreenMat = new THREE.MeshStandardMaterial({
+    map: atmOnlineTex,
+    emissive: "#10b981",
+    emissiveIntensity: 0.55,
+  });
+  const atmScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.54), atmScreenMat);
   atmScreen.position.set(0, 1.44, 0.20);
   // Metallic keypad shelf & cash dispenser slot
   const atmKeypad = createStylizedMesh(new THREE.BoxGeometry(0.82, 0.14, 0.24), chromeMat, { outline: 0.003 });
@@ -323,14 +337,25 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   atmSlot.position.set(0, 0.68, 0.20);
   atmAlcove.add(atmCanopy, atmFrame, atmScreen, atmKeypad, atmSlot);
 
-  // Left Wing Framed Bank Window
+  // Left Wing Framed Bank Window + Mounted Live News TV Display (turns to static at t=85.4s!)
   const leftWinFrame = createStylizedMesh(new THREE.BoxGeometry(1.38, 1.82, 0.14), mullionMat, { outline: 0.004 });
   leftWinFrame.position.set(-2.72, 1.55, 2.62);
   const leftWinPane = new THREE.Mesh(
     new THREE.PlaneGeometry(1.22, 1.66),
-    new THREE.MeshStandardMaterial({ color: "#dbeafe", emissive: "#93c5fd", emissiveIntensity: 0.22 })
+    new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.35 })
   );
-  leftWinPane.position.set(-2.72, 1.55, 2.70);
+  leftWinPane.position.set(-2.72, 1.55, 2.68);
+  const newsLiveTex = createSignTexture("LIVE NEWS", "GLOBAL OUTAGE", { bg: "#991b1b", fg: "#ffffff", accent: "#fde047" });
+  const newsStaticTex = createSignTexture("NO SIGNAL", "▓▒░ STATIC ░▒▓", { bg: "#334155", fg: "#e2e8f0", accent: "#94a3b8" });
+  const newsScreenMat = new THREE.MeshStandardMaterial({
+    map: newsLiveTex,
+    emissive: "#ef4444",
+    emissiveIntensity: 0.55,
+  });
+  const newsTvBox = createStylizedMesh(new THREE.BoxGeometry(1.12, 0.72, 0.10), clayMat("#111827"), { outline: 0.003 });
+  newsTvBox.position.set(-2.72, 1.72, 2.74);
+  const newsScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.00, 0.58), newsScreenMat);
+  newsScreen.position.set(-2.72, 1.72, 2.80);
 
   const bankSign = createStylizedMesh(
     new THREE.BoxGeometry(5.2, 0.92, 0.18),
@@ -344,7 +369,7 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   bank.add(
     bBack, bLeftWall, bRightWall, bUpper, bCornice, bLobbyFloor,
     tellerCounter, tellerMarble, lobbyLight, lobbySign,
-    doorStep, centerMullion, atmAlcove, leftWinFrame, leftWinPane, bankSign
+    doorStep, centerMullion, atmAlcove, leftWinFrame, leftWinPane, newsTvBox, newsScreen, bankSign
   );
   root.add(bank);
 
@@ -401,9 +426,9 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   stoop.add(stoopBldg, stoopCornice, doorFrame, frontDoor, knob);
   root.add(stoop);
 
-  // Iconic Rounded Blue Street Mailbox on the Sidewalk Curb!
+  // Iconic Rounded Blue Street Mailbox on the Sidewalk Curb (positioned cleanly clear of the ATM queue!)
   const mailbox = new THREE.Group();
-  mailbox.position.set(2.9, 0.18, -2.55);
+  mailbox.position.set(3.75, 0.18, -2.35);
   const mbBase = createStylizedMesh(new THREE.BoxGeometry(0.62, 0.85, 0.58), clayMat("#2558b8"), { outline: 0.005 });
   mbBase.position.y = 0.68;
   const mbTop = createStylizedMesh(new THREE.CylinderGeometry(0.29, 0.29, 0.62, 16), clayMat("#2558b8"), { outline: 0.005 });
@@ -553,7 +578,9 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
   traffic.add(tPole, tArm, tBox, redBulb, redBulbSide);
   root.add(traffic);
 
-  // Upgraded Detailed Pixar Cartoon Cars (headlights, taillights, bumpers, hubcaps!)
+  // Upgraded Detailed Pixar Cartoon Cars (headlights, taillights, blinking hazards, bumpers, hubcaps!)
+  const hazardMats: THREE.MeshStandardMaterial[] = [];
+  const trafficCars: THREE.Group[] = [];
   const makeDetailedCar = (x: number, z: number, color: string, rotY = 0) => {
     const car = new THREE.Group();
     car.position.set(x, 0, z);
@@ -571,15 +598,21 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
     bumperB.position.x = -1.44;
     car.add(lower, cabin, glass, bumperF, bumperB);
 
-    // Glowing headlights (+X front) & red taillights (-X rear)
+    // Glowing headlights (+X front), red taillights (-X rear), and amber blinking hazard lights!
     const headMat = new THREE.MeshStandardMaterial({ color: "#fff8d6", emissive: "#ffe49e", emissiveIntensity: 1.5 });
     const tailMat = new THREE.MeshStandardMaterial({ color: "#ff4455", emissive: "#ff2233", emissiveIntensity: 1.4 });
+    const hazMat = new THREE.MeshStandardMaterial({ color: "#f59e0b", emissive: "#f59e0b", emissiveIntensity: 1.6 });
+    hazardMats.push(hazMat);
     for (const lz of [-0.48, 0.48]) {
       const hl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), headMat);
       hl.position.set(1.42, 0.62, lz);
       const tl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.24), tailMat);
       tl.position.set(-1.42, 0.62, lz);
-      car.add(hl, tl);
+      const hzF = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), hazMat);
+      hzF.position.set(1.43, 0.48, lz * 1.22);
+      const hzB = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), hazMat);
+      hzB.position.set(-1.43, 0.48, lz * 1.22);
+      car.add(hl, tl, hzF, hzB);
     }
 
     // Wheels with silver hubcaps
@@ -594,10 +627,76 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
         car.add(w, hub);
       }
     }
+    trafficCars.push(car);
     return car;
   };
   root.add(makeDetailedCar(-9.4, 1.1, "#e05a47", 0.03));
+  root.add(makeDetailedCar(-13.2, 1.15, "#3b82f6", 0.01));
   root.add(makeDetailedCar(4.6, 3.6, "#eab308", Math.PI - 0.03));
+
+  // Distant Commercial Airplane + Fading Contrail overhead (for "Overhead, flights halt.")
+  const skyPlane = new THREE.Group();
+  skyPlane.position.set(-3.5, 13.8, -16.5);
+  skyPlane.rotation.y = 0.22;
+  const fuselage = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 2.2, 8, 12), porcelainMat("#f8fafc"));
+  fuselage.rotation.z = Math.PI / 2;
+  const wings = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 3.4), porcelainMat("#e2e8f0"));
+  wings.position.set(0.1, -0.02, 0);
+  const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.65, 0.08), clayMat("#2563eb"));
+  tailFin.position.set(-1.12, 0.34, 0);
+  const contrail = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.24, 7.5, 8),
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.38 })
+  );
+  contrail.rotation.z = Math.PI / 2;
+  contrail.position.set(-5.2, 0, 0);
+  skyPlane.add(fuselage, wings, tailFin, contrail);
+  root.add(skyPlane);
+
+  // Parked Delivery Bicycle cleanly BESIDE the stranded delivery rider (rider is at x=-5.3, z=-2.55 -> bike at x=-4.48, z=-2.22, zero clipping!)
+  const deliveryBike = new THREE.Group();
+  deliveryBike.position.set(-4.48, 0.18, -2.22);
+  deliveryBike.rotation.set(0, 0.22, 0.10); // gentle kickstand lean!
+  const bikeFrameMat = clayMat("#1e293b", { roughness: 0.45, metalness: 0.35 });
+  const tireMat = clayMat("#18181b", { roughness: 0.85 });
+  const rimMat = clayMat("#cbd5e1", { roughness: 0.3, metalness: 0.7 });
+  for (const wx of [-0.52, 0.52]) {
+    const tire = createStylizedMesh(new THREE.TorusGeometry(0.30, 0.042, 10, 22), tireMat, { outline: 0.003 });
+    tire.position.set(wx, 0.32, 0);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.018, 8, 18), rimMat);
+    rim.position.set(wx, 0.32, 0);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 10), rimMat);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.set(wx, 0.32, 0);
+    deliveryBike.add(tire, rim, hub);
+  }
+  // Diamond frame tubes + fork + handlebars + seat + kickstand
+  const addTube = (p1: [number, number, number], p2: [number, number, number], r = 0.022, mat = bikeFrameMat) => {
+    const v1 = new THREE.Vector3(...p1);
+    const v2 = new THREE.Vector3(...p2);
+    const len = v1.distanceTo(v2);
+    const mesh = createStylizedMesh(new THREE.CylinderGeometry(r, r, len, 8), mat, { outline: 0.002 });
+    mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+    deliveryBike.add(mesh);
+  };
+  addTube([-0.52, 0.32, 0], [-0.05, 0.34, 0]); // chainstay
+  addTube([-0.52, 0.32, 0], [-0.14, 0.74, 0]); // seatstay
+  addTube([-0.05, 0.34, 0], [-0.18, 0.84, 0]); // seat tube
+  addTube([-0.05, 0.34, 0], [0.34, 0.76, 0]);  // down tube
+  addTube([-0.14, 0.74, 0], [0.34, 0.76, 0]);  // top tube
+  addTube([0.52, 0.32, 0], [0.30, 0.94, 0]);   // front fork + stem
+  addTube([0.30, 0.94, -0.24], [0.30, 0.94, 0.24], 0.020, rimMat); // handlebars
+  addTube([-0.08, 0.32, -0.02], [-0.18, 0.02, -0.22], 0.014, rimMat); // kickstand
+  const bikeSeat = createStylizedMesh(new THREE.BoxGeometry(0.22, 0.06, 0.12), clayMat("#334155"), { outline: 0.002 });
+  bikeSeat.position.set(-0.20, 0.86, 0);
+  // Rear orange insulated delivery box mounted over back wheel!
+  const rearRack = createStylizedMesh(new THREE.BoxGeometry(0.42, 0.04, 0.26), bikeFrameMat, { outline: 0.002 });
+  rearRack.position.set(-0.54, 0.68, 0);
+  const rearBox = createStylizedMesh(new THREE.BoxGeometry(0.38, 0.34, 0.32), clayMat("#ea580c", { roughness: 0.58 }), { outline: 0.004 });
+  rearBox.position.set(-0.54, 0.87, 0);
+  deliveryBike.add(bikeSeat, rearRack, rearBox);
+  root.add(deliveryBike);
 
   // Streetlamps (positioned cleanly between buildings so ZERO signs are blocked!)
   const streetLights: THREE.PointLight[] = [];
@@ -737,12 +836,14 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
 
   // C. 5-Person Frustrated Queue lined up outside City Bank & ATM Alcove!
   // ATM Alcove is at world x = -1.8 + 2.72 = 0.92, z = -8.5 + 2.66 = -5.84
+  // First person stands slightly offset (x=0.45) so ATM screen is 100% readable & zero camera/head clipping!
+  // All 5 stay cleanly west of the blue mailbox (x=3.75, z=-2.35)!
   const queueSpecs: Array<[number, number, number, string, string, "hoodie" | "student" | "teacher", "none" | "bun" | "teacher_sides"]> = [
-    [0.92, -4.75, Math.PI, "#f1e0cc", "#c2410c", "teacher", "teacher_sides"],
-    [0.98, -3.95, Math.PI + 0.08, "#d9a87c", "#0f766e", "hoodie", "none"],
-    [1.18, -3.22, Math.PI + 0.22, "#f4dfd0", "#be185d", "student", "bun"],
-    [1.62, -2.85, Math.PI + 0.55, "#e0b892", "#65a30d", "hoodie", "none"],
-    [2.18, -2.78, Math.PI + 0.95, "#f0d4b8", "#b45309", "student", "none"],
+    [0.42, -4.72, Math.PI - 0.35, "#f1e0cc", "#c2410c", "teacher", "teacher_sides"],
+    [0.95, -4.08, Math.PI + 0.06, "#d9a87c", "#0f766e", "hoodie", "none"],
+    [1.35, -3.55, Math.PI + 0.28, "#f4dfd0", "#be185d", "student", "bun"],
+    [1.82, -3.22, Math.PI + 0.52, "#e0b892", "#65a30d", "hoodie", "none"],
+    [2.32, -3.08, Math.PI + 0.78, "#f0d4b8", "#b45309", "student", "none"],
   ];
   queueSpecs.forEach(([qx, qz, qRot, skin, col, style, hair], idx) => {
     const rig = buildWhatIfCharacter({
@@ -759,23 +860,25 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
     npcs.push({ rig, role: "queue", baseX: qx, baseZ: qz, baseRotY: qRot, phase: idx * 1.1 });
   });
 
-  // D. 2 Walking Background Pedestrians along the foreground sidewalk so the city breathes!
+  // D. 4 Walking Background Pedestrians along both sidewalks so the city feels genuinely alive!
   const walkers: Array<[number, number, string, string, number, number]> = [
-    [-8.0, 7.1, "#f2dcc6", "#65a30d", 10.0, 0.35],
-    [7.5, 7.6, "#d4a276", "#9333ea", -10.0, 0.28],
+    [-8.0, 7.1, "#f2dcc6", "#65a30d", 10.0, 0.28],
+    [7.5, 7.6, "#d4a276", "#9333ea", -10.0, 0.24],
+    [-12.5, -2.95, "#e8c4a0", "#0284c7", 5.2, 0.22],
+    [12.0, -3.35, "#f1e0cc", "#ea580c", -6.5, 0.20],
   ];
   walkers.forEach(([wx, wz, skin, col, range, spd], idx) => {
     const rig = buildWhatIfCharacter({
       skinColor: skin,
-      outfitStyle: "hoodie",
+      outfitStyle: idx % 2 === 0 ? "hoodie" : "student",
       outfitColor: col,
       pantsColor: "#1e293b",
-      hairStyle: idx === 0 ? "bun" : "none",
+      hairStyle: idx % 2 === 0 ? "bun" : "none",
       hairColor: "#27272a",
     });
     rig.root.position.set(wx, 0.18, wz);
     crowdGroup.add(rig.root);
-    npcs.push({ rig, role: "walker", baseX: wx, baseZ: wz, baseRotY: range > 0 ? Math.PI / 2 : -Math.PI / 2, phase: idx * 2.1, walkRange: range, walkSpeed: spd });
+    npcs.push({ rig, role: "walker", baseX: wx, baseZ: wz, baseRotY: range > 0 ? Math.PI / 2 : -Math.PI / 2, phase: idx * 1.7, walkRange: range, walkSpeed: spd });
   });
 
   root.add(crowdGroup);
@@ -794,48 +897,113 @@ export function buildSetBCityStreet(): SetBCityStreetRig {
     sky.update(t);
     redTrafficMat.emissiveIntensity = 1.6 + Math.sin(t * 4.5) * 0.45;
 
-    // Animate every citizen so the street feels alive and expressive!
+    // Blinking amber hazard lights + subtle engine-idle vibration on gridlocked cars!
+    const hazOn = Math.sin(t * 7.5) > 0 ? 2.1 : 0.15;
+    for (const hm of hazardMats) hm.emissiveIntensity = hazOn;
+    trafficCars.forEach((car, i) => {
+      car.position.y = Math.sin(t * 22 + i * 2.1) * 0.003;
+    });
+
+    // Distant commercial airplane gliding slowly overhead
+    skyPlane.position.x = -5.0 + (t - 80) * 0.35;
+
+    // 2-Beat Café POS "DECLINED" flash + animated debit card tap ("Declined. Debit card? Declined.")
+    const flash1 = Math.exp(-Math.pow(t - 63.35, 2) * 18);
+    const flash2 = Math.exp(-Math.pow(t - 64.75, 2) * 18);
+    posScreenMat.emissiveIntensity = 0.65 + (flash1 + flash2) * 1.35;
+    if (t >= 63.95 && t <= 65.85) {
+      debitCard.visible = true;
+      const tapU = Math.exp(-Math.pow(t - 64.70, 2) * 14);
+      debitCard.position.set(1.62, 1.24 - tapU * 0.04, 3.06 - tapU * 0.30);
+      debitCard.rotation.set(-0.35 + tapU * 0.25, 0.16, -0.10);
+    } else {
+      debitCard.visible = false;
+    }
+
+    // Live Animated ATM Shutdown synced to "until the ATMs go blank too" (t=79.95s)!
+    if (t < 79.95) {
+      if (atmScreenMat.map !== atmOnlineTex) {
+        atmScreenMat.map = atmOnlineTex;
+        atmScreenMat.needsUpdate = true;
+      }
+      atmScreenMat.emissive.set("#10b981");
+      atmScreenMat.emissiveIntensity = 0.45 + Math.sin(t * 5.0) * 0.12;
+    } else if (t < 80.18) {
+      // Brief power-drop black/flicker beat
+      atmScreenMat.emissive.set("#000000");
+      atmScreenMat.emissiveIntensity = 0.0;
+    } else {
+      if (atmScreenMat.map !== atmOfflineTex) {
+        atmScreenMat.map = atmOfflineTex;
+        atmScreenMat.needsUpdate = true;
+      }
+      atmScreenMat.emissive.set("#6366f1");
+      atmScreenMat.emissiveIntensity = 0.62;
+    }
+
+    // Live News TV in City Bank window snapping to CRT static snow ("Live news turns to static." t=85.4s)!
+    if (t < 85.45) {
+      if (newsScreenMat.map !== newsLiveTex) {
+        newsScreenMat.map = newsLiveTex;
+        newsScreenMat.needsUpdate = true;
+      }
+      newsScreenMat.emissive.set("#ef4444");
+      newsScreenMat.emissiveIntensity = 0.50 + Math.sin(t * 6.0) * 0.10;
+    } else {
+      if (newsScreenMat.map !== newsStaticTex) {
+        newsScreenMat.map = newsStaticTex;
+        newsScreenMat.needsUpdate = true;
+      }
+      newsScreenMat.emissive.set("#cbd5e1");
+      newsScreenMat.emissiveIntensity = 0.35 + (Math.sin(t * 47.0) > 0 ? 0.30 : 0.05);
+    }
+
+    // Animate every citizen with grounded, natural film acting (zero bouncing!)
     for (const npc of npcs) {
       const { rig, role, phase } = npc;
       if (role === "phone_stare") {
-        // Holding dead phone up, tapping/looking down worried, occasionally glancing around
-        rig.rightShoulder.rotation.set(-0.78 + Math.sin(t * 2.6 + phase) * 0.06, 0, -0.14);
-        rig.rightElbow.rotation.set(-0.92, 0, 0);
-        rig.leftShoulder.rotation.set(-0.22, 0, 0.12);
-        rig.leftElbow.rotation.set(-0.35 + Math.sin(t * 5.0 + phase) * 0.12, 0, 0);
-        rig.head.rotation.x = 0.26 + Math.sin(t * 1.4 + phase) * 0.08;
-        rig.head.rotation.y = Math.sin(t * 0.9 + phase) * 0.22;
-        rig.hips.position.y = 0.68 + Math.sin(t * 2.2 + phase) * 0.008;
+        // Holding dead phone cleanly forward (zero torso clipping!), glancing between phone & street
+        rig.rightShoulder.rotation.set(-0.84 + Math.sin(t * 1.8 + phase) * 0.04, 0, -0.05);
+        rig.rightElbow.rotation.set(-0.76, 0, 0);
+        rig.leftShoulder.rotation.set(-0.14, 0, 0.14);
+        rig.leftElbow.rotation.set(-0.26 + Math.sin(t * 2.2 + phase) * 0.08, 0, 0);
+        rig.head.rotation.x = 0.20 + Math.sin(t * 1.1 + phase) * 0.07;
+        rig.head.rotation.y = Math.sin(t * 0.85 + phase) * 0.24;
+        rig.hips.position.y = 0.68 + Math.sin(t * 2.0 + phase) * 0.004;
         rig.face.update({ expression: phase % 2 > 1 ? "shocked" : "worried" });
       } else if (role === "barista") {
         // Shaking head & gesturing toward the CASH ONLY sign!
-        rig.head.rotation.y = Math.sin(t * 4.2) * 0.24;
-        rig.rightShoulder.rotation.set(-0.85 + Math.sin(t * 3.5) * 0.18, 0, -0.35);
-        rig.rightElbow.rotation.set(-0.55, 0, 0);
-        rig.leftShoulder.rotation.set(-0.35, 0, 0.28);
-        rig.leftElbow.rotation.set(-0.65, 0, 0);
-        rig.face.update({ expression: "worried", talk: Math.max(0, Math.sin(t * 9.5) * 0.55) });
+        rig.head.rotation.y = Math.sin(t * 3.4) * 0.22;
+        rig.rightShoulder.rotation.set(-0.78 + Math.sin(t * 2.8) * 0.14, 0, -0.30);
+        rig.rightElbow.rotation.set(-0.52, 0, 0);
+        rig.leftShoulder.rotation.set(-0.30, 0, 0.24);
+        rig.leftElbow.rotation.set(-0.58, 0, 0);
+        rig.face.update({ expression: "worried", talk: Math.max(0, Math.sin(t * 8.5) * 0.55) });
       } else if (role === "queue") {
-        // Impatient bank queue: shifting weight, gesturing at ATM OFFLINE
-        rig.hips.position.y = 0.68 + Math.abs(Math.sin(t * 1.8 + phase)) * 0.015;
-        rig.head.rotation.y = Math.sin(t * 1.5 + phase) * 0.28;
-        rig.rightShoulder.rotation.set(-0.45 + Math.sin(t * 3.0 + phase) * 0.25, 0, -0.22);
-        rig.rightElbow.rotation.set(-0.72, 0, 0);
+        // Frustrated bank queue: grounded feet, leaning out to check ATM, gesturing & talking to neighbor!
+        rig.hips.position.y = 0.68 + Math.sin(t * 1.9 + phase) * 0.004;
+        rig.torso.rotation.z = Math.sin(t * 0.9 + phase) * 0.05;
+        rig.head.rotation.y = Math.sin(t * 1.25 + phase) * 0.34;
+        rig.head.rotation.x = Math.sin(t * 0.8 + phase) * 0.08;
+        rig.rightShoulder.rotation.set(-0.48 + Math.sin(t * 2.2 + phase) * 0.22, 0, -0.20);
+        rig.rightElbow.rotation.set(-0.70, 0, 0);
+        rig.leftShoulder.rotation.set(-0.22, 0, 0.18);
+        rig.leftElbow.rotation.set(-0.42, 0, 0);
         rig.face.update({ expression: phase < 1.5 ? "glare" : "worried" });
       } else if (role === "walker") {
         const range = npc.walkRange ?? 8;
-        const spd = npc.walkSpeed ?? 0.3;
+        const spd = npc.walkSpeed ?? 0.25;
         const cyc = (t * spd + phase * 0.2) % 2;
         const goingForward = cyc < 1;
         const frac = goingForward ? cyc : 2 - cyc;
         rig.root.position.x = npc.baseX + range * frac;
         rig.root.rotation.y = (range > 0 ? 1 : -1) * (goingForward ? Math.PI / 2 : -Math.PI / 2);
-        const w = t * 6.8 + phase;
-        rig.leftHip.rotation.x = Math.sin(w) * 0.45;
-        rig.rightHip.rotation.x = -Math.sin(w) * 0.45;
-        rig.leftShoulder.rotation.x = -Math.sin(w) * 0.35;
-        rig.rightShoulder.rotation.x = Math.sin(w) * 0.35;
-        rig.hips.position.y = 0.68 + Math.abs(Math.sin(w)) * 0.03;
+        const w = t * 5.8 + phase;
+        rig.leftHip.rotation.x = Math.sin(w) * 0.42;
+        rig.rightHip.rotation.x = -Math.sin(w) * 0.42;
+        rig.leftShoulder.rotation.x = -Math.sin(w) * 0.32;
+        rig.rightShoulder.rotation.x = Math.sin(w) * 0.32;
+        rig.hips.position.y = 0.68 + Math.abs(Math.sin(w)) * 0.014;
         rig.face.update({ expression: "worried" });
       }
     }
