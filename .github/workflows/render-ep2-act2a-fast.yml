@@ -1,4 +1,4 @@
-name: Render Episode 2 — Act 2A Fast (4-Way Parallel + Audio)
+name: Render Episode 2 â€” Act 2A Fast (4-Way Parallel + Audio)
 
 on:
   workflow_dispatch:
@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         chunk:
-          - { id: "1", frames: "0-949" }
-          - { id: "2", frames: "950-1899" }
-          - { id: "3", frames: "1900-2849" }
-          - { id: "4", frames: "2850-3799" }
+          - { id: "1", frames: "0-946" }
+          - { id: "2", frames: "947-1893" }
+          - { id: "3", frames: "1894-2839" }
+          - { id: "4", frames: "2840-3785" }
     steps:
       - name: Checkout whatif-studio
         uses: actions/checkout@v4
@@ -77,10 +77,10 @@ jobs:
           EOF
 
           ffmpeg -y -f concat -safe 0 -i concat.txt \
-            -ss 101.74 -i public/ep2-no-internet-mix.wav \
+            -ss 102.20 -i public/ep2-no-internet-mix.wav \
             -map 0:v:0 -map 1:a:0 \
             -c:v copy -c:a aac -b:a 192k \
-            -t 126.66 -movflags +faststart \
+            -t 126.20 -movflags +faststart \
             Ep2Act2A-v2-cinema.mp4
 
           ffprobe -v error -show_entries format=duration,size \

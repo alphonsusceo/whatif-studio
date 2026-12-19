@@ -220,17 +220,25 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
     "fadeInSec": 0.6,
     "cameraPath": [
       // Shot 1 (102.20-106.60): Sunlit apartment wide arc establishing morning life
-      { "t": 102.20, "pos": [0.85, 2.15, 3.65], "look": [-1.25, 1.25, -0.55], "fov": 46, "aperture": 0.0004, "maxblur": 0.004, "ease": "smooth" },
-      { "t": 106.55, "pos": [0.15, 1.85, 2.65], "look": [-1.35, 1.32, -0.45], "fov": 44, "aperture": 0.0008, "maxblur": 0.005 },
+      { "t": 102.2, "pos": [0.85, 2.15, 3.65], "look": [-1.25, 1.25, -0.55], "fov": 46.0, "aperture": 0.0, "maxblur": 0.004, "ease": "smooth" },
+      { "t": 104.35, "pos": [0.508, 2.003, 3.161], "look": [-1.299, 1.284, -0.501], "fov": 45.023, "aperture": 0.001, "maxblur": 0.004 },
+      { "t": 104.4, "cut": true, "pos": [-0.601, 2.04, 3.013], "look": [-1.3, 1.285, -0.5], "fov": 40.0, "aperture": 0.001, "maxblur": 0.005, "ease": "smooth" },
+      { "t": 106.55, "pos": [-0.777, 1.893, 2.538], "look": [-1.349, 1.319, -0.451], "fov": 39.023, "aperture": 0.001, "maxblur": 0.005 },
       // Shot 2 (106.60-110.35): Medium close-up on Hero with golden "?" ("what does a normal day look like?")
-      { "t": 106.60, "cut": true, "pos": [-0.55, 1.52, 1.35], "look": [-1.45, 1.44, -0.35], "fov": 38, "aperture": 0.0020, "maxblur": 0.010, "ease": "easeOut" },
-      { "t": 110.30, "pos": [-0.78, 1.48, 0.98], "look": [-1.45, 1.44, -0.35], "fov": 36, "aperture": 0.0022, "maxblur": 0.011 },
+      { "t": 106.6, "cut": true, "pos": [-0.55, 1.52, 1.35], "look": [-1.45, 1.44, -0.35], "fov": 38.0, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 108.42, "pos": [-0.662, 1.501, 1.17], "look": [-1.45, 1.44, -0.35], "fov": 37.027, "aperture": 0.002, "maxblur": 0.01 },
+      { "t": 108.47, "cut": true, "pos": [-1.128, 1.54, 1.117], "look": [-1.45, 1.44, -0.35], "fov": 32.0, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 110.3, "pos": [-1.182, 1.521, 0.938], "look": [-1.45, 1.44, -0.35], "fov": 31.027, "aperture": 0.003, "maxblur": 0.011 },
       // Shot 3 (110.35-114.60): 7:00 AM badge — Hero reaches for phone out of muscle memory!
-      { "t": 110.35, "cut": true, "pos": [-2.35, 1.54, 1.05], "look": [-1.45, 1.36, -0.35], "fov": 40, "aperture": 0.0016, "maxblur": 0.009, "ease": "smooth", "hudBadge": { "icon": "⏰", "title": "7:00 AM", "subtitle": "NO WEATHER APP" } },
-      { "t": 114.55, "pos": [-2.10, 1.48, 0.85], "look": [-1.45, 1.36, -0.35], "fov": 38, "aperture": 0.0018, "maxblur": 0.010, "hudBadge": { "icon": "⏰", "title": "7:00 AM", "subtitle": "NO WEATHER APP" } },
+      { "t": 110.35, "cut": true, "pos": [-2.35, 1.54, 1.05], "look": [-1.45, 1.36, -0.35], "fov": 40.0, "aperture": 0.002, "maxblur": 0.009, "ease": "smooth", "hudBadge": {"icon": "⏰", "title": "7:00 AM", "subtitle": "NO WEATHER APP"} },
+      { "t": 112.42, "pos": [-2.228, 1.511, 0.952], "look": [-1.45, 1.36, -0.35], "fov": 39.024, "aperture": 0.002, "maxblur": 0.009, "hudBadge": {"icon": "⏰", "title": "7:00 AM", "subtitle": "NO WEATHER APP"} },
+      { "t": 112.47, "cut": true, "pos": [-2.405, 1.55, 0.579], "look": [-1.45, 1.36, -0.35], "fov": 34.0, "aperture": 0.002, "maxblur": 0.009, "ease": "smooth", "hudBadge": {"icon": "⏰", "title": "7:00 AM", "subtitle": "NO WEATHER APP"} },
+      { "t": 114.55, "pos": [-2.279, 1.521, 0.523], "look": [-1.45, 1.36, -0.35], "fov": 33.024, "aperture": 0.002, "maxblur": 0.01, "hudBadge": {"icon": "⏰", "title": "7:00 AM", "subtitle": "NO WEATHER APP"} },
       // Shot 4 (114.60-119.00): Snappy reaction close-up tapping dead brick of glass
-      { "t": 114.60, "cut": true, "pos": [-0.88, 1.48, 1.05], "look": [-1.45, 1.42, -0.35], "fov": 36, "aperture": 0.0024, "maxblur": 0.012, "ease": "easeOut" },
-      { "t": 118.95, "pos": [-1.05, 1.46, 0.78], "look": [-1.45, 1.42, -0.35], "fov": 33, "aperture": 0.0026, "maxblur": 0.013 },
+      { "t": 114.6, "cut": true, "pos": [-0.88, 1.48, 1.05], "look": [-1.45, 1.42, -0.35], "fov": 36.0, "aperture": 0.002, "maxblur": 0.012, "ease": "easeOut" },
+      { "t": 116.75, "pos": [-0.963, 1.47, 0.918], "look": [-1.45, 1.42, -0.35], "fov": 34.534, "aperture": 0.002, "maxblur": 0.012 },
+      { "t": 116.8, "cut": true, "pos": [-1.326, 1.51, 0.836], "look": [-1.45, 1.42, -0.35], "fov": 29.5, "aperture": 0.003, "maxblur": 0.013, "ease": "easeOut" },
+      { "t": 118.95, "pos": [-1.366, 1.5, 0.705], "look": [-1.45, 1.42, -0.35], "fov": 28.034, "aperture": 0.003, "maxblur": 0.013 },
       // Shot 5 (119.00-122.40): Tracking shot following Hero WALKING straight to the City Window!
       { "t": 119.00, "cut": true, "pos": [-0.25, 1.65, 1.35], "look": [-1.15, 1.28, -0.65], "fov": 46, "aperture": 0.0006, "maxblur": 0.004, "ease": "linear" },
       { "t": 122.35, "pos": [0.75, 1.72, -0.55], "look": [-0.15, 1.45, -2.55], "fov": 44, "aperture": 0.0008, "maxblur": 0.005 },
@@ -238,11 +246,15 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
       { "t": 122.40, "cut": true, "pos": [-0.95, 1.72, -1.45], "look": [0.15, 1.88, -4.65], "fov": 44, "aperture": 0.0012, "maxblur": 0.008, "ease": "smooth" },
       { "t": 125.15, "pos": [-0.72, 1.78, -1.75], "look": [0.22, 1.98, -4.85], "fov": 42, "aperture": 0.0012, "maxblur": 0.008 },
       // Shot 7 (125.20-129.35): Dynamic follow as Hero WALKS across room to bathroom/kitchenette counter!
-      { "t": 125.20, "cut": true, "pos": [-1.15, 1.82, 0.85], "look": [0.45, 1.32, -1.35], "fov": 46, "aperture": 0.0006, "maxblur": 0.004, "ease": "linear", "hudBadge": { "icon": "📵", "title": "NO TIKTOK", "subtitle": "NO SHORTS / NO FEED" } },
-      { "t": 129.30, "pos": [0.35, 1.68, 1.85], "look": [2.25, 1.38, 0.55], "fov": 42, "aperture": 0.0010, "maxblur": 0.006, "hudBadge": { "icon": "📵", "title": "NO TIKTOK", "subtitle": "NO SHORTS / NO FEED" } },
+      { "t": 125.2, "cut": true, "pos": [-1.15, 1.82, 0.85], "look": [0.45, 1.32, -1.35], "fov": 46.0, "aperture": 0.001, "maxblur": 0.004, "ease": "linear", "hudBadge": {"icon": "📵", "title": "NO TIKTOK", "subtitle": "NO SHORTS / NO FEED"} },
+      { "t": 127.23, "pos": [-0.418, 1.752, 1.338], "look": [1.328, 1.349, -0.423], "fov": 44.048, "aperture": 0.001, "maxblur": 0.005, "hudBadge": {"icon": "📵", "title": "NO TIKTOK", "subtitle": "NO SHORTS / NO FEED"} },
+      { "t": 127.28, "cut": true, "pos": [-0.536, 1.79, 0.689], "look": [1.35, 1.35, -0.4], "fov": 39.0, "aperture": 0.001, "maxblur": 0.005, "ease": "linear", "hudBadge": {"icon": "📵", "title": "NO TIKTOK", "subtitle": "NO SHORTS / NO FEED"} },
+      { "t": 129.3, "pos": [0.318, 1.722, 1.209], "look": [2.228, 1.379, 0.527], "fov": 37.048, "aperture": 0.001, "maxblur": 0.006, "hudBadge": {"icon": "📵", "title": "NO TIKTOK", "subtitle": "NO SHORTS / NO FEED"} },
       // Shot 8 (129.35-133.90): Medium close-up on Hero shrugging beside the Shampoo Bottle!
-      { "t": 129.35, "cut": true, "pos": [0.95, 1.52, 1.65], "look": [2.35, 1.38, 0.65], "fov": 38, "aperture": 0.0018, "maxblur": 0.010, "ease": "easeOut" },
-      { "t": 133.85, "pos": [1.22, 1.48, 1.42], "look": [2.45, 1.36, 0.65], "fov": 36, "aperture": 0.0020, "maxblur": 0.011 },
+      { "t": 129.35, "cut": true, "pos": [0.95, 1.52, 1.65], "look": [2.35, 1.38, 0.65], "fov": 38.0, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 131.57, "pos": [1.082, 1.5, 1.538], "look": [2.399, 1.37, 0.65], "fov": 37.022, "aperture": 0.002, "maxblur": 0.01 },
+      { "t": 131.62, "cut": true, "pos": [1.081, 1.54, 1.103], "look": [2.4, 1.37, 0.65], "fov": 32.0, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 133.85, "pos": [1.226, 1.52, 1.026], "look": [2.449, 1.36, 0.65], "fov": 31.022, "aperture": 0.002, "maxblur": 0.011 },
       // Shot 9 (133.90-137.45): Interactive Cutaway ("ULTRA-FRESH SHAMPOO INGREDIENTS"!)
       { "t": 133.90, "cut": true, "pos": [1.22, 1.48, 1.42], "look": [2.45, 1.36, 0.65], "fov": 36, "aperture": 0.0026, "maxblur": 0.013, "visualInsert": "shampoo_label" },
       // Shot 10 (137.45-140.55): Snappy reaction close-up on Hero squinting intently at label
@@ -252,20 +264,30 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
       { "t": 140.55, "cut": true, "pos": [2.35, 1.32, 0.72], "look": [3.52, 1.18, 0.10], "fov": 32, "aperture": 0.0022, "maxblur": 0.011, "ease": "easeOut" },
       { "t": 143.75, "pos": [2.58, 1.28, 0.55], "look": [3.52, 1.18, 0.10], "fov": 28, "aperture": 0.0024, "maxblur": 0.012 },
       // Shot 12 (143.80-148.20): Reverse shot on Hero with YouTube X VFX + NO YOUTUBE badge!
-      { "t": 143.80, "cut": true, "pos": [1.15, 1.56, 1.45], "look": [2.25, 1.42, 0.15], "fov": 40, "aperture": 0.0018, "maxblur": 0.009, "ease": "easeOut", "hudBadge": { "icon": "🔧", "title": "NO YOUTUBE", "subtitle": "NO 2-MIN TUTORIAL" } },
-      { "t": 148.15, "pos": [1.35, 1.52, 1.22], "look": [2.25, 1.42, 0.15], "fov": 38, "aperture": 0.0020, "maxblur": 0.010, "hudBadge": { "icon": "🔧", "title": "NO YOUTUBE", "subtitle": "NO 2-MIN TUTORIAL" } },
+      { "t": 143.8, "cut": true, "pos": [1.15, 1.56, 1.45], "look": [2.25, 1.42, 0.15], "fov": 40.0, "aperture": 0.002, "maxblur": 0.009, "ease": "easeOut", "hudBadge": {"icon": "🔧", "title": "NO YOUTUBE", "subtitle": "NO 2-MIN TUTORIAL"} },
+      { "t": 145.95, "pos": [1.248, 1.54, 1.338], "look": [2.25, 1.42, 0.15], "fov": 39.023, "aperture": 0.002, "maxblur": 0.009, "hudBadge": {"icon": "🔧", "title": "NO YOUTUBE", "subtitle": "NO 2-MIN TUTORIAL"} },
+      { "t": 146.0, "cut": true, "pos": [1.13, 1.58, 0.93], "look": [2.25, 1.42, 0.15], "fov": 34.0, "aperture": 0.002, "maxblur": 0.009, "ease": "easeOut", "hudBadge": {"icon": "🔧", "title": "NO YOUTUBE", "subtitle": "NO 2-MIN TUTORIAL"} },
+      { "t": 148.15, "pos": [1.239, 1.56, 0.856], "look": [2.25, 1.42, 0.15], "fov": 33.023, "aperture": 0.002, "maxblur": 0.01, "hudBadge": {"icon": "🔧", "title": "NO YOUTUBE", "subtitle": "NO 2-MIN TUTORIAL"} },
       // Shot 13 (148.20-151.65): Deadpan punch-in on Hero staring in silence at the pipe
       { "t": 148.20, "cut": true, "pos": [1.18, 1.46, 0.92], "look": [2.25, 1.44, 0.15], "fov": 34, "aperture": 0.0026, "maxblur": 0.013, "ease": "easeOut" },
       { "t": 151.60, "pos": [1.42, 1.45, 0.72], "look": [2.25, 1.44, 0.15], "fov": 30, "aperture": 0.0028, "maxblur": 0.014 },
       // Shot 14 (151.65-158.80): Wide side angle — Hero pondering library vs grumpy old neighbor
-      { "t": 151.65, "cut": true, "pos": [0.25, 1.75, 1.85], "look": [2.15, 1.38, -0.05], "fov": 44, "aperture": 0.0010, "maxblur": 0.006, "ease": "smooth" },
-      { "t": 158.75, "pos": [0.55, 1.72, 0.85], "look": [2.35, 1.42, -0.55], "fov": 42, "aperture": 0.0010, "maxblur": 0.006 },
+      { "t": 151.65, "cut": true, "pos": [0.25, 1.75, 1.85], "look": [2.15, 1.38, -0.05], "fov": 44.0, "aperture": 0.001, "maxblur": 0.006, "ease": "smooth" },
+      { "t": 153.98, "pos": [0.348, 1.74, 1.524], "look": [2.215, 1.393, -0.213], "fov": 43.347, "aperture": 0.001, "maxblur": 0.006 },
+      { "t": 154.03, "cut": true, "pos": [0.235, 1.78, 0.832], "look": [2.217, 1.393, -0.217], "fov": 38.333, "aperture": 0.001, "maxblur": 0.006, "ease": "smooth" },
+      { "t": 156.37, "pos": [0.365, 1.77, 0.537], "look": [2.282, 1.406, -0.38], "fov": 37.681, "aperture": 0.001, "maxblur": 0.006 },
+      { "t": 156.42, "cut": true, "pos": [0.783, 1.7, 1.504], "look": [2.283, 1.407, -0.383], "fov": 42.667, "aperture": 0.001, "maxblur": 0.006, "ease": "smooth" },
+      { "t": 158.75, "pos": [0.849, 1.69, 1.175], "look": [2.349, 1.42, -0.547], "fov": 42.014, "aperture": 0.001, "maxblur": 0.006 },
       // Shot 15 (158.80-163.35): Tracking shot following Hero WALKING straight to the Wall Calendar!
-      { "t": 158.80, "cut": true, "pos": [0.55, 1.78, 0.85], "look": [2.35, 1.52, -0.65], "fov": 44, "aperture": 0.0008, "maxblur": 0.005, "ease": "linear" },
-      { "t": 163.30, "pos": [1.15, 1.88, -0.45], "look": [3.55, 1.92, -1.65], "fov": 40, "aperture": 0.0012, "maxblur": 0.007 },
+      { "t": 158.8, "cut": true, "pos": [0.55, 1.78, 0.85], "look": [2.35, 1.52, -0.65], "fov": 44.0, "aperture": 0.001, "maxblur": 0.005, "ease": "linear" },
+      { "t": 161.03, "pos": [0.843, 1.829, 0.214], "look": [2.937, 1.716, -1.139], "fov": 42.044, "aperture": 0.001, "maxblur": 0.006 },
+      { "t": 161.08, "cut": true, "pos": [0.857, 1.87, -0.481], "look": [2.95, 1.72, -1.15], "fov": 37.0, "aperture": 0.001, "maxblur": 0.006, "ease": "linear" },
+      { "t": 163.3, "pos": [1.228, 1.919, -1.161], "look": [3.537, 1.916, -1.639], "fov": 35.044, "aperture": 0.001, "maxblur": 0.007 },
       // Shot 16 (163.35-168.05): OTS past Hero onto the giant red-circled OCTOBER wall calendar!
-      { "t": 163.35, "cut": true, "pos": [1.65, 1.82, -0.75], "look": [4.05, 2.02, -1.65], "fov": 38, "aperture": 0.0014, "maxblur": 0.008, "ease": "smooth" },
-      { "t": 168.00, "pos": [2.05, 1.92, -0.95], "look": [4.05, 2.02, -1.65], "fov": 34, "aperture": 0.0016, "maxblur": 0.009 },
+      { "t": 163.35, "cut": true, "pos": [1.65, 1.82, -0.75], "look": [4.05, 2.02, -1.65], "fov": 38.0, "aperture": 0.001, "maxblur": 0.008, "ease": "smooth" },
+      { "t": 165.65, "pos": [1.846, 1.869, -0.848], "look": [4.05, 2.02, -1.65], "fov": 36.043, "aperture": 0.001, "maxblur": 0.008 },
+      { "t": 165.7, "cut": true, "pos": [1.998, 1.91, -1.471], "look": [4.05, 2.02, -1.65], "fov": 31.0, "aperture": 0.002, "maxblur": 0.008, "ease": "smooth" },
+      { "t": 168.0, "pos": [2.186, 1.959, -1.51], "look": [4.05, 2.02, -1.65], "fov": 29.043, "aperture": 0.002, "maxblur": 0.009 },
       // Shot 17 (168.05-171.75): Interactive Cutaway ("OCTOBER 18 — BEST FRIEND'S BIRTHDAY!")
       { "t": 168.05, "cut": true, "pos": [2.05, 1.92, -0.95], "look": [4.05, 2.02, -1.65], "fov": 34, "aperture": 0.0024, "maxblur": 0.012, "visualInsert": "calendar_birthday" },
       // Shot 18 (171.75-175.18): Quick relieved reaction close-up on Hero before heading out!
@@ -304,24 +326,40 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
     "chapterDuration": 2.8,
     "cameraPath": [
       // Shot 1 (175.18-179.50): Wide sunny Bus Shelter with chatting commuters & Hero holding $50 cash!
-      { "t": 175.18, "pos": [-2.65, 1.85, -1.85], "look": [-4.45, 1.42, -5.65], "fov": 44, "aperture": 0.0008, "maxblur": 0.005, "ease": "smooth" },
-      { "t": 179.45, "pos": [-3.15, 1.72, -2.55], "look": [-4.45, 1.42, -5.65], "fov": 42, "aperture": 0.0010, "maxblur": 0.006 },
+      { "t": 175.18, "pos": [-2.65, 1.85, -1.85], "look": [-4.45, 1.42, -5.65], "fov": 44.0, "aperture": 0.001, "maxblur": 0.005, "ease": "smooth" },
+      { "t": 177.29, "pos": [-2.894, 1.787, -2.192], "look": [-4.45, 1.42, -5.65], "fov": 43.023, "aperture": 0.001, "maxblur": 0.005 },
+      { "t": 177.34, "cut": true, "pos": [-3.918, 1.825, -2.364], "look": [-4.45, 1.42, -5.65], "fov": 38.0, "aperture": 0.001, "maxblur": 0.005, "ease": "smooth" },
+      { "t": 179.45, "pos": [-4.048, 1.762, -2.711], "look": [-4.45, 1.42, -5.65], "fov": 37.023, "aperture": 0.001, "maxblur": 0.006 },
       // Shot 2 (179.50-184.30): Medium close-up on Hero holding $50 envelope + cash thought bubble!
-      { "t": 179.50, "cut": true, "pos": [-2.45, 1.54, -3.55], "look": [-3.55, 1.42, -5.25], "fov": 38, "aperture": 0.0018, "maxblur": 0.010, "ease": "easeOut" },
-      { "t": 184.25, "pos": [-2.72, 1.50, -3.85], "look": [-3.55, 1.42, -5.25], "fov": 36, "aperture": 0.0020, "maxblur": 0.010 },
+      { "t": 179.5, "cut": true, "pos": [-2.45, 1.54, -3.55], "look": [-3.55, 1.42, -5.25], "fov": 38.0, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 181.05, "pos": [-2.537, 1.527, -3.647], "look": [-3.55, 1.42, -5.25], "fov": 37.354, "aperture": 0.002, "maxblur": 0.01 },
+      { "t": 181.1, "cut": true, "pos": [-3.056, 1.567, -3.66], "look": [-3.55, 1.42, -5.25], "fov": 32.333, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 182.65, "pos": [-3.108, 1.554, -3.762], "look": [-3.55, 1.42, -5.25], "fov": 31.688, "aperture": 0.002, "maxblur": 0.01 },
+      { "t": 182.7, "cut": true, "pos": [-2.361, 1.483, -3.953], "look": [-3.55, 1.42, -5.25], "fov": 36.667, "aperture": 0.002, "maxblur": 0.01, "ease": "easeOut" },
+      { "t": 184.25, "pos": [-2.465, 1.47, -4.032], "look": [-3.55, 1.42, -5.25], "fov": 36.021, "aperture": 0.002, "maxblur": 0.01 },
       // Shot 3 (184.30-190.40): Interactive Side-by-Side Comparison ("BEFORE: 4 SECONDS vs NOW: 90 MINUTES")
       { "t": 184.30, "cut": true, "pos": [-2.72, 1.50, -3.85], "look": [-3.55, 1.42, -5.25], "fov": 36, "aperture": 0.0026, "maxblur": 0.013, "visualInsert": "venmo_vs_cash" },
       // Shot 4 (190.40-195.80): Wide Bus Shelter Action Shot — Hero walks to schedule while CARTOON PIGEON BONKS glass & tumbles dizzy!
-      { "t": 190.40, "cut": true, "pos": [-1.85, 1.72, -2.35], "look": [-4.65, 1.45, -5.95], "fov": 46, "aperture": 0.0005, "maxblur": 0.004, "ease": "smooth", "hudBadge": { "icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE" } },
-      { "t": 195.75, "pos": [-2.45, 1.62, -2.75], "look": [-4.65, 1.32, -5.95], "fov": 44, "aperture": 0.0008, "maxblur": 0.005, "hudBadge": { "icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE" } },
+      { "t": 190.4, "cut": true, "pos": [-1.85, 1.72, -2.35], "look": [-4.65, 1.45, -5.95], "fov": 46.0, "aperture": 0.001, "maxblur": 0.004, "ease": "smooth", "hudBadge": {"icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE"} },
+      { "t": 192.15, "pos": [-2.044, 1.688, -2.48], "look": [-4.65, 1.408, -5.95], "fov": 45.352, "aperture": 0.001, "maxblur": 0.004, "hudBadge": {"icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE"} },
+      { "t": 192.2, "cut": true, "pos": [-3.23, 1.727, -2.411], "look": [-4.65, 1.407, -5.95], "fov": 40.333, "aperture": 0.001, "maxblur": 0.004, "ease": "smooth", "hudBadge": {"icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE"} },
+      { "t": 193.95, "pos": [-3.365, 1.694, -2.566], "look": [-4.65, 1.365, -5.95], "fov": 39.685, "aperture": 0.001, "maxblur": 0.005, "hudBadge": {"icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE"} },
+      { "t": 194.0, "cut": true, "pos": [-1.658, 1.623, -3.136], "look": [-4.65, 1.363, -5.95], "fov": 44.667, "aperture": 0.001, "maxblur": 0.005, "ease": "smooth", "hudBadge": {"icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE"} },
+      { "t": 195.75, "pos": [-1.874, 1.591, -3.226], "look": [-4.65, 1.321, -5.95], "fov": 44.019, "aperture": 0.001, "maxblur": 0.005, "hudBadge": {"icon": "🚌", "title": "BUS 42", "subtitle": "PAPER SCHEDULE"} },
       // Shot 5 (195.80-199.95): Snappy close-up on Hero checking paper schedule & counting $50 cash!
-      { "t": 195.80, "cut": true, "pos": [-1.95, 1.62, -4.15], "look": [-3.05, 1.52, -5.55], "fov": 38, "aperture": 0.0016, "maxblur": 0.009, "ease": "smooth" },
-      { "t": 199.90, "pos": [-2.25, 1.58, -4.35], "look": [-3.05, 1.52, -5.55], "fov": 36, "aperture": 0.0018, "maxblur": 0.009 },
+      { "t": 195.8, "cut": true, "pos": [-1.95, 1.62, -4.15], "look": [-3.05, 1.52, -5.55], "fov": 38.0, "aperture": 0.002, "maxblur": 0.009, "ease": "smooth" },
+      { "t": 197.82, "pos": [-2.096, 1.6, -4.248], "look": [-3.05, 1.52, -5.55], "fov": 37.024, "aperture": 0.002, "maxblur": 0.009 },
+      { "t": 197.88, "cut": true, "pos": [-2.539, 1.64, -4.229], "look": [-3.05, 1.52, -5.55], "fov": 32.0, "aperture": 0.002, "maxblur": 0.009, "ease": "smooth" },
+      { "t": 199.9, "pos": [-2.641, 1.62, -4.345], "look": [-3.05, 1.52, -5.55], "fov": 31.024, "aperture": 0.002, "maxblur": 0.009 },
       // Shot 6 (199.95-203.20): Interactive Cutaway ("BUS 42 LIVE TRACKER: ??? MIN — NO GPS")
       { "t": 199.95, "cut": true, "pos": [-2.25, 1.58, -4.35], "look": [-3.05, 1.52, -5.55], "fov": 36, "aperture": 0.0024, "maxblur": 0.012, "visualInsert": "no_bus_tracker" },
       // Shot 7 (203.20-208.75): Dynamic low-angle arc on Hero & Commuters squinting down the road!
-      { "t": 203.20, "cut": true, "pos": [-4.85, 1.48, -3.45], "look": [-3.25, 1.45, -5.45], "fov": 42, "aperture": 0.0012, "maxblur": 0.007, "ease": "smooth" },
-      { "t": 208.70, "pos": [-2.45, 1.68, -2.95], "look": [-3.65, 1.42, -5.55], "fov": 44, "aperture": 0.0010, "maxblur": 0.006 },
+      { "t": 203.2, "cut": true, "pos": [-4.85, 1.48, -3.45], "look": [-3.25, 1.45, -5.45], "fov": 42.0, "aperture": 0.001, "maxblur": 0.007, "ease": "smooth" },
+      { "t": 205.0, "pos": [-4.072, 1.545, -3.288], "look": [-3.38, 1.44, -5.482], "fov": 42.649, "aperture": 0.001, "maxblur": 0.007 },
+      { "t": 205.05, "cut": true, "pos": [-4.451, 1.587, -3.765], "look": [-3.383, 1.44, -5.483], "fov": 37.667, "aperture": 0.001, "maxblur": 0.007, "ease": "smooth" },
+      { "t": 206.85, "pos": [-3.853, 1.652, -3.425], "look": [-3.513, 1.43, -5.516], "fov": 38.315, "aperture": 0.001, "maxblur": 0.006 },
+      { "t": 206.9, "cut": true, "pos": [-2.797, 1.583, -3.212], "look": [-3.517, 1.43, -5.517], "fov": 43.333, "aperture": 0.001, "maxblur": 0.006, "ease": "smooth" },
+      { "t": 208.7, "pos": [-1.998, 1.648, -3.226], "look": [-3.646, 1.42, -5.549], "fov": 43.982, "aperture": 0.001, "maxblur": 0.006 },
       // Shot 8 (208.80-212.40): INSIDE MOVING BUS! Wide aisle establishing shot + 90 MIN badge + ALL 4 passengers!
       { "t": 208.80, "cut": true, "pos": [0.05, 1.92, 4.15], "look": [0.0, 1.45, -2.5], "fov": 50, "aperture": 0.0006, "maxblur": 0.004, "ease": "smooth", "hudBadge": { "icon": "⏱️", "title": "90 MIN RIDE", "subtitle": "JUST TO HAND OVER $50" } },
       { "t": 212.35, "pos": [0.05, 1.85, 3.45], "look": [0.0, 1.45, -2.5], "fov": 48, "aperture": 0.0008, "maxblur": 0.005, "hudBadge": { "icon": "⏱️", "title": "90 MIN RIDE", "subtitle": "JUST TO HAND OVER $50" } },
@@ -332,14 +370,14 @@ export const EP2_SCENES: Ep2SceneSegment[] = [
       { "t": 215.10, "cut": true, "pos": [-0.45, 1.92, 1.45], "look": [1.15, 2.38, -0.55], "fov": 44, "aperture": 0.0012, "maxblur": 0.007, "ease": "easeOut" },
       { "t": 217.45, "pos": [-0.35, 1.95, 0.85], "look": [1.15, 2.38, -0.85], "fov": 42, "aperture": 0.0012, "maxblur": 0.007 },
       // Shot 11 (217.50-220.60): Snappy close-up on CD PLAYER GUY bobbing head & guarding silver Discman!
-      { "t": 217.50, "cut": true, "pos": [0.42, 1.62, -1.15], "look": [-0.82, 1.38, -2.45], "fov": 38, "aperture": 0.0018, "maxblur": 0.009, "ease": "easeOut" },
-      { "t": 220.55, "pos": [0.22, 1.56, -1.48], "look": [-0.82, 1.38, -2.45], "fov": 35, "aperture": 0.0020, "maxblur": 0.010 },
+      { "t": 217.50, "cut": true, "pos": [0.42, 1.98, -0.35], "look": [-0.82, 1.45, -2.45], "fov": 38, "aperture": 0.0018, "maxblur": 0.009, "ease": "easeOut" },
+      { "t": 220.55, "pos": [0.22, 1.98, -0.62], "look": [-0.82, 1.45, -2.45], "fov": 35, "aperture": 0.0020, "maxblur": 0.010 },
       // Shot 12 (220.60-223.40): Snappy close-up on PAPERBACK NOVEL READER absorbed in her book!
-      { "t": 220.60, "cut": true, "pos": [-0.45, 1.62, 0.45], "look": [0.85, 1.36, -0.78], "fov": 38, "aperture": 0.0018, "maxblur": 0.009, "ease": "smooth" },
-      { "t": 223.35, "pos": [-0.28, 1.56, 0.15], "look": [0.85, 1.36, -0.78], "fov": 36, "aperture": 0.0020, "maxblur": 0.010 },
+      { "t": 220.60, "cut": true, "pos": [-0.45, 2.0, 0.85], "look": [0.85, 1.45, -0.78], "fov": 38, "aperture": 0.0018, "maxblur": 0.009, "ease": "smooth" },
+      { "t": 223.35, "pos": [-0.28, 2.0, 0.55], "look": [0.85, 1.45, -0.78], "fov": 36, "aperture": 0.0020, "maxblur": 0.010 },
       // Shot 13 (223.40-226.40): Snappy shot of TWO COMPLETE STRANGERS smiling & actively talking across the aisle!
-      { "t": 223.40, "cut": true, "pos": [0.0, 1.72, 2.55], "look": [0.0, 1.38, 0.85], "fov": 46, "aperture": 0.0012, "maxblur": 0.007, "ease": "smooth" },
-      { "t": 226.35, "pos": [0.0, 1.66, 2.15], "look": [0.0, 1.38, 0.85], "fov": 44, "aperture": 0.0014, "maxblur": 0.008 },
+      { "t": 223.40, "cut": true, "pos": [0.0, 1.78, 3.95], "look": [0.0, 1.42, 2.05], "fov": 44, "aperture": 0.0012, "maxblur": 0.007, "ease": "smooth" },
+      { "t": 226.35, "pos": [0.0, 1.74, 3.55], "look": [0.0, 1.42, 2.05], "fov": 42, "aperture": 0.0014, "maxblur": 0.008 },
       // Shot 14 (226.40-228.40): Warm reaction close-up on Hero smiling slightly as the bus rolls on!
       { "t": 226.40, "cut": true, "pos": [-0.52, 1.76, 3.25], "look": [0.08, 1.64, 2.05], "fov": 38, "aperture": 0.0022, "maxblur": 0.011, "ease": "smooth" },
       { "t": 228.40, "pos": [-0.38, 1.74, 2.98], "look": [0.08, 1.64, 2.05], "fov": 35, "aperture": 0.0024, "maxblur": 0.012 }

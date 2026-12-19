@@ -140,10 +140,15 @@ export function buildSetABedroom(): SetABedroomRig {
     [4.9, 5.5, 2.1, -1.2, "#3c4361"],
   ];
   const billboardMats: THREE.MeshStandardMaterial[] = [];
+  const bldgMats: Array<{ mat: THREE.MeshStandardMaterial; night: THREE.Color; day: THREE.Color }> = [];
+  const winMats: THREE.MeshStandardMaterial[] = [];
+  const dayPalette = ["#c4cde8", "#b3bfdf", "#cbd3ea", "#aebbdb", "#c0c9e4"];
   bldgSpecs.forEach(([bx, bh, bw, bz, col], idx) => {
+    const bMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 });
+    bldgMats.push({ mat: bMat, night: new THREE.Color(col), day: new THREE.Color(dayPalette[idx % dayPalette.length]) });
     const b = new THREE.Mesh(
       new THREE.BoxGeometry(bw, bh, 2.0),
-      new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 })
+      bMat
     );
     b.position.set(bx, bh / 2, bz);
     skyline.add(b);
@@ -155,6 +160,7 @@ export function buildSetABedroom(): SetABedroomRig {
       emissiveIntensity: 0.75,
       roughness: 0.35,
     });
+    winMats.push(litWinMat);
     const cols = 3;
     const rows = Math.max(3, Math.floor(bh * 0.75));
     for (let r = 0; r < rows; r++) {
@@ -485,6 +491,14 @@ export function buildSetABedroom(): SetABedroomRig {
 
   const setMood = (mood: SetAMood) => {
     currentMood = mood;
+    // Daylight skyline: pastel towers + unlit glass at day, lit amber windows at night
+    const isDay = mood === "morning_day";
+    bldgMats.forEach((b) => b.mat.color.copy(isDay ? b.day : b.night));
+    winMats.forEach((m) => {
+      m.color.set(isDay ? "#dbe7fb" : "#fef08a");
+      m.emissive.set(isDay ? "#9fb6e0" : "#f59e0b");
+      m.emissiveIntensity = isDay ? 0.12 : 0.75;
+    });
     if (mood === "dark_coldopen") {
       // Soft warm bedside lamp accent + indigo night chiaroscuro (calibrated to YAVG 115-140!)
       lampLight.intensity = 0.78;
