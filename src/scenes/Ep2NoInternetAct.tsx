@@ -42,6 +42,21 @@ const lerpAngle = (a: number, b: number, t: number) => {
   return a + diff * t;
 };
 
+function shotPushProgress(path: CameraKeyframe[], t: number): number {
+  if (path.length < 2) return 0;
+  let i = 0;
+  for (let k = 0; k < path.length - 1; k++) {
+    if (t >= path[k].t && t < path[k + 1].t) { i = k; break; }
+  }
+  let s = i;
+  while (s > 0 && !path[s].cut) s--;
+  let e = i + 1;
+  while (e < path.length - 1 && !path[e].cut) e++;
+  const len = Math.max(0.5, path[e].t - path[s].t);
+  const x = clamp01((t - path[s].t) / len);
+  return x * x * (3 - 2 * x) * 0.6 + x * 0.4; // gentle ease, never a hard stop
+}
+
 function sampleCameraPath(path: CameraKeyframe[], t: number): {
   pos: THREE.Vector3;
   look: THREE.Vector3;
@@ -263,10 +278,15 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     keyLight.shadow.camera.top = 14;
     keyLight.shadow.camera.bottom = -14;
     keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.radius = 4;
+    keyLight.shadow.normalBias = 0.02;
 
     const rimLight = new THREE.DirectionalLight("#b8a6ff", 0.85);
     rimLight.position.set(-4.5, 5.2, -5.0);
     scene.add(hemi, keyLight, rimLight);
+    const eyeLight = new THREE.PointLight("#fff3e6", 0.0, 14, 1.6);
+    eyeLight.name = "eyeLight";
+    scene.add(eyeLight);
 
     const heroHolder = new THREE.Group();
     const hero = buildNexalphHero({
@@ -336,14 +356,14 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     const mood: Ep2MoodId = activeScene.mood;
     if (mood === "dark_coldopen") {
       // Reference6-calibrated midnight bedroom: moody indigo chiaroscuro calibrated to YAVG 115-140!
-      scene.background = new THREE.Color("#161f38");
-      (scene.fog as THREE.FogExp2).color.set("#161f38");
-      (scene.fog as THREE.FogExp2).density = 0.014;
-      hemi.color.set("#7d98d4");
-      hemi.groundColor.set("#232844");
-      hemi.intensity = 0.60;
-      keyLight.color.set("#abc9f5");
-      keyLight.intensity = 0.78;
+      scene.background = new THREE.Color("#2a2c52");
+      (scene.fog as THREE.FogExp2).color.set("#2a2c52");
+      (scene.fog as THREE.FogExp2).density = 0.012;
+      hemi.color.set("#a9a8e8");
+      hemi.groundColor.set("#3a3358");
+      hemi.intensity = 0.78;
+      keyLight.color.set("#c9d4ff");
+      keyLight.intensity = 0.95;
       rimLight.color.set("#b4d0ff");
       rimLight.intensity = 0.95;
       engine.attachEnvironment(scene, 0.16);
@@ -506,16 +526,41 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
 
     // 5. One-Camera Continuous Glide!
     const camState = sampleCameraPath(activeScene.cameraPath, t);
+    // Operator-grade handheld breathing: deterministic, sub-pixel-smooth micro drift (never random jitter)
+    const sway = 0.0035;
+    const swayX = Math.sin(t * 0.83) * sway + Math.sin(t * 2.1 + 1.3) * sway * 0.35;
+    const swayY = Math.sin(t * 0.61 + 0.7) * sway * 0.8 + Math.sin(t * 1.9) * sway * 0.25;
     camera.position.copy(camState.pos);
+    // Slow cinematic push-in (3.5% dolly toward subject across every shot; skipped on UI inserts)
+    if (!camState.phoneInsert && !camState.visualInsert) {
+      const push = shotPushProgress(activeScene.cameraPath, t) * 0.035;
+      camera.position.lerp(camState.look, push);
+    }
+    camera.position.x += swayX;
+    camera.position.y += swayY;
     camera.fov = camState.fov;
     camera.updateProjectionMatrix();
-    camera.lookAt(camState.look);
+    const lookSway = camState.look.clone();
+    lookSway.x += Math.sin(t * 0.7 + 2.0) * 0.006;
+    lookSway.y += Math.sin(t * 0.9) * 0.005;
+    camera.lookAt(lookSway);
+
+    // Cinematographer's soft eye-light riding the lens: keeps faces creamy-white, kills grey mud in dark rooms
+    const eye = scene.getObjectByName("eyeLight") as THREE.PointLight | undefined;
+    if (eye) {
+      eye.position.copy(camera.position);
+      const night = mood === "dark_coldopen" || mood === "warm_night" || mood === "evening_neon" || mood === "starry_night";
+      eye.intensity = night ? 0.85 : 0.22;
+      eye.color.set(night ? "#ffe9d6" : "#fff6ec");
+    }
+    engine.setGradeTime(frame / fps);
 
     const dof: DoFConfig = {
       enabled: camState.aperture > 0.0001,
       focus: camState.focusDist ?? camera.position.distanceTo(camState.look),
-      aperture: camState.aperture,
-      maxblur: camState.maxblur,
+      // Dirtier foreground / creamier bokeh (f/1.8-f/2.8 feel): +40% aperture, +25% max blur
+      aperture: camState.aperture * 1.4,
+      maxblur: camState.maxblur * 1.25,
     };
 
     engine.render(scene, camera, dof);
@@ -545,17 +590,30 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
     <AbsoluteFill style={{ backgroundColor: "#050508" }}>
       <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
 
+      {/* Lens-edge softness: out-of-focus foreground rim (dirty-foreground bokeh feel) */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          backdropFilter: "blur(3.5px)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, transparent 58%, black 100%)",
+          maskImage: "radial-gradient(ellipse at center, transparent 58%, black 100%)",
+        }}
+      />
+
       {/* Macro Smartphone Screen Insert Overlay (sharp glowing phone over blurred dark room!) */}
       {phoneInsert && (
         <div
           style={{
             position: "absolute",
             inset: 0,
-            background: "radial-gradient(circle at center, rgba(10,16,36,0.58) 0%, rgba(5,7,14,0.88) 100%)",
-            backdropFilter: "blur(8px)",
+            background: "radial-gradient(circle at center, rgba(40,34,70,0.14) 0%, rgba(14,12,30,0.46) 100%)",
+            backdropFilter: "blur(13px) saturate(1.1)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            perspective: 1100,
           }}
         >
           <div
@@ -565,16 +623,43 @@ export const Ep2NoInternetAct: React.FC<Ep2NoInternetActProps> = ({
               borderRadius: 42,
               background: "linear-gradient(160deg, #1b2236 0%, #0b1020 100%)",
               border: "7px solid #2b3348",
-              boxShadow: "0 24px 70px rgba(0,0,0,0.75), 0 0 48px rgba(56, 189, 248, 0.22)",
+              boxShadow: "0 34px 80px rgba(0,0,0,0.55), 0 0 48px rgba(56, 189, 248, 0.22), inset 0 0 0 2px rgba(255,255,255,0.08)",
               padding: "22px 24px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
               color: "#f8fafc",
               fontFamily: "'Segoe UI', Inter, Arial, sans-serif",
-              transform: `scale(${0.96 + Math.min(1, insT * 0.14) * 0.08}) rotate(${Math.sin(insT * 1.4) * 0.8}deg)`,
+              position: "relative",
+              transformStyle: "preserve-3d",
+              transform: `rotateY(${-14 + Math.sin(insT * 0.9) * 3}deg) rotateX(${8 + Math.cos(insT * 0.7) * 2}deg) rotateZ(${-3 + Math.sin(insT * 1.3) * 1.2}deg) translateY(${Math.sin(insT * 1.1) * 4}px) scale(${0.96 + Math.min(1, insT * 0.14) * 0.08})`,
             }}
           >
+            {/* Glass reflection streak */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: 34,
+                pointerEvents: "none",
+                background: "linear-gradient(115deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0) 32%)",
+              }}
+            />
+            {/* Thumb hand entering from the lower right, resting on the glass */}
+            <div
+              style={{
+                position: "absolute",
+                right: -46,
+                bottom: -58 + Math.sin(insT * 1.6) * 5,
+                width: 120,
+                height: 190,
+                borderRadius: "60px 60px 40px 40px",
+                background: "linear-gradient(160deg, #f4e9de 0%, #d9c7b6 100%)",
+                transform: "rotate(-24deg)",
+                boxShadow: "0 10px 26px rgba(0,0,0,0.35)",
+                pointerEvents: "none",
+              }}
+            />
             {/* Status Bar */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 15, fontWeight: 700, opacity: 0.9 }}>
               <span style={{ color: "#f87171" }}>{airplaneOn ? "✈ AIRPLANE" : "No Service"}</span>

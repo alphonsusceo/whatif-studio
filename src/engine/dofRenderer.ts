@@ -26,8 +26,12 @@ const CinematicGradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     uVignetteStrength: { value: 0.34 },
-    uContrast: { value: 0.16 },
+    uContrast: { value: 0.12 },
     uWarmth: { value: 0.035 },
+    uTime: { value: 0 },
+    uGrain: { value: 0.022 },
+    uLift: { value: 0.045 },
+    uSat: { value: 1.08 },
   },
   vertexShader: `
     varying vec2 vUv;
@@ -41,7 +45,16 @@ const CinematicGradeShader = {
     uniform float uVignetteStrength;
     uniform float uContrast;
     uniform float uWarmth;
+    uniform float uTime;
+    uniform float uGrain;
+    uniform float uLift;
+    uniform float uSat;
     varying vec2 vUv;
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
 
     void main() {
       vec4 tex = texture2D(tDiffuse, vUv);
@@ -58,11 +71,21 @@ const CinematicGradeShader = {
       vec3 highlightTint = vec3(uWarmth, uWarmth * 0.52, -uWarmth * 0.35) * lum;
       col = col + highlightTint - shadowTint * 0.45 + vec3(0.012, 0.004, 0.022) * (1.0 - lum);
 
+      // Milky pastel toe: lift crushed blacks toward plum so shadows stay soft like the reference
+      col = mix(col, vec3(0.20, 0.16, 0.28), uLift * (1.0 - smoothstep(0.0, 0.35, lum)));
+      // Pastel saturation shaping (storybook SATAVG band)
+      float l2 = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(vec3(l2), col, uSat);
+
       // Soft cinematic corner vignette ("tiny dark cinematic effect")
       vec2 centered = (vUv - 0.5) * vec2(1.18, 1.0);
       float dist = length(centered);
       float vig = 1.0 - smoothstep(0.38, 0.96, dist) * uVignetteStrength;
       col *= vig;
+
+      // Fine deterministic film grain (organic, not digital-flat)
+      float g = hash21(vUv * vec2(1280.0, 720.0) + fract(uTime) * 91.7) - 0.5;
+      col += g * uGrain * (1.0 - 0.5 * lum);
 
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a);
     }
@@ -84,6 +107,7 @@ export class WhatIfRenderer {
   private renderPass: RenderPass | null = null;
   private bokehPass: BokehPass | null = null;
   private bloomPass: UnrealBloomPass | null = null;
+  private gradePass: ShaderPass | null = null;
 
   constructor(canvas: HTMLCanvasElement, width: number, height: number) {
     this.width = width;
@@ -99,7 +123,7 @@ export class WhatIfRenderer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.88; // richer, darker cinematic exposure (never blown-out white)
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
@@ -131,8 +155,8 @@ export class WhatIfRenderer {
     // Subtle dreamy bloom ONLY on true emissive lights (never blows out matte porcelain skin!)
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(this.width, this.height),
-      0.16, // delicate cinema halation
-      0.48, // radius
+      0.22, // delicate cinema halation
+      0.62, // wider, softer radius
       0.98  // high threshold so sunlit/lit surfaces stay crisp
     );
 
@@ -149,6 +173,12 @@ export class WhatIfRenderer {
     this.renderPass = renderPass;
     this.bokehPass = bokehPass;
     this.bloomPass = bloomPass;
+    this.gradePass = gradePass;
+  }
+
+  /** Drives deterministic film-grain per frame. */
+  public setGradeTime(t: number) {
+    if (this.gradePass) this.gradePass.uniforms["uTime"].value = t;
   }
 
   public setExposure(exposure: number) {
