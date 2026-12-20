@@ -77,8 +77,9 @@ function buildHandheldShampoo(): THREE.Group {
   );
   label.position.set(0, 0, 0.064);
   g.add(body, cap, label);
-  g.position.set(0.04, 0.06, 0.08);
-  g.rotation.set(0.25, -0.35, 0.15);
+  // Seated upright cleanly inside Hero's hands, forward of hoodie drawstrings (ZERO clipping!)
+  g.position.set(0.0, 0.04, 0.11);
+  g.rotation.set(-0.35, 0.15, 0.0);
   return g;
 }
 
@@ -114,17 +115,17 @@ function applyCustomShortPose(hero: NexalphHeroRig, pose: ShortCustomPose, t: nu
     hero.leftShoulder.rotation.set(-0.32, 0.16, -0.16);
     hero.leftElbow.rotation.set(-0.55, 0, 0);
   } else if (pose === "reach_ceiling_high") {
-    // Raises right arm HIGH ABOVE HEAD & TO THE SIDE — 100% clear of Hero's panic face!
+    // Raises right arm HIGH UP & OUTWARD to the right side — phone 100% visible above head, zero chin/back clipping!
     const lift = easeOutCubic(localT / 0.45);
-    const wave = Math.sin(localT * 3.2) * 0.16;
+    const wave = Math.sin(localT * 3.0) * 0.14;
     hero.hips.position.y = 0.68 + b * 0.005;
-    hero.torso.rotation.z = -0.08 * lift;
-    hero.torso.rotation.x = -0.06 * lift;
-    hero.head.rotation.set(-0.28 * lift, 0.18 + wave * 0.45, 0.06);
-    hero.rightShoulder.rotation.set(-2.78 * lift, -0.10, -0.44 + wave);
-    hero.rightElbow.rotation.set(-0.18, 0, 0);
-    hero.leftShoulder.rotation.set(0.08, 0.05, 0.24);
-    hero.leftElbow.rotation.set(-0.26, 0, 0);
+    hero.torso.rotation.z = -0.05 * lift;
+    hero.torso.rotation.x = -0.04 * lift;
+    hero.head.rotation.set(-0.24 * lift, 0.22 + wave * 0.4, 0.05);
+    hero.rightShoulder.rotation.set(-2.15 * lift, -0.08, -0.68 + wave);
+    hero.rightElbow.rotation.set(-0.22, 0, 0);
+    hero.leftShoulder.rotation.set(0.06, 0.04, 0.20);
+    hero.leftElbow.rotation.set(-0.18, 0, 0);
   } else if (pose === "knock_door") {
     // 3 crisp knocks synced to SFX at localT = 0.27, 0.51, 0.75 (global 76.02, 76.26, 76.50), then leans ear in!
     const k1 = Math.exp(-Math.pow(localT - 0.27, 2) * 180);
@@ -190,18 +191,17 @@ function applyCustomShortPose(hero: NexalphHeroRig, pose: ShortCustomPose, t: nu
     hero.rightShoulder.rotation.set(-0.48, -0.35, 0.18);
     hero.rightElbow.rotation.set(-1.15, 0, -0.35);
   } else if (pose === "sleep_bed_peaceful") {
-    // Calmly resting on bed with slow deep breathing (eyes closed via blink=1!)
-    hero.hips.position.y = 0.56 + b * 0.008;
-    hero.leftHip.rotation.x = -1.35;
-    hero.rightHip.rotation.x = -1.35;
-    hero.leftKnee.rotation.x = 1.35;
-    hero.rightKnee.rotation.x = 1.35;
-    hero.torso.rotation.x = -0.12 + b * 0.02;
-    hero.head.rotation.set(0.08, 0.12, 0.14);
-    hero.leftShoulder.rotation.set(-0.22, 0.10, 0.14);
-    hero.leftElbow.rotation.set(-0.55, 0, 0);
-    hero.rightShoulder.rotation.set(-0.22, -0.10, -0.14);
-    hero.rightElbow.rotation.set(-0.55, 0, 0);
+    // Actually LYING HORIZONTALLY ASLEEP on top of the mattress with eyes gently closed!
+    hero.root.rotation.x = -Math.PI / 2;
+    hero.hips.position.set(0, 0.14 + b * 0.006, 0);
+    hero.torso.rotation.set(0, 0, 0);
+    hero.head.rotation.set(0.06, 0.22, 0.12);
+    hero.leftShoulder.rotation.set(0.08, 0, 0.26);
+    hero.leftElbow.rotation.set(-0.35, 0, 0);
+    hero.rightShoulder.rotation.set(0.08, 0, -0.26);
+    hero.rightElbow.rotation.set(-0.35, 0, 0);
+    hero.leftHip.rotation.set(0.04, 0, 0.05);
+    hero.rightHip.rotation.set(0.04, 0, -0.05);
   } else if (pose === "sit_bed_read") {
     // Comfortably SEATED on bed reading paperback book!
     hero.hips.position.y = 0.56 + b * 0.004;
@@ -557,6 +557,7 @@ export const Ep2NoInternetShort: React.FC = () => {
     heroHolder.position.set(hx, hy + busBounceY, hz);
     heroHolder.rotation.set(0, shot.heroRotY, 0);
 
+    hero.root.rotation.set(0, 0, 0);
     applyHeroPose(hero, shot.heroPose, t, localT);
     if (shot.customPose && shot.customPose !== "none") {
       applyCustomShortPose(hero, shot.customPose, t, localT);

@@ -199,11 +199,11 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     id: "08_phone_to_ceiling",
     startSec: 18.08, endSec: 21.80,
     set: "setA", mood: "dark_coldopen",
-    // Custom pose raises right arm HIGH ABOVE HEAD to the side — 100% clear of Hero's panic face!
-    camFrom: [0.95, 1.28, 2.65], camTo: [0.55, 1.34, 2.25],
-    lookFrom: [-0.65, 1.55, 0.15], lookTo: [-0.65, 1.62, 0.15],
-    fovFrom: 62, fovTo: 56, rollDeg: -2.2, punchZoom: true, aperture: 0.0012, maxblur: 0.007,
-    heroPos: [-0.65, 0.0, 0.15], heroRotY: 0.35,
+    // Raises right arm HIGH UP & OUTWARD to the side — phone 100% visible above head, zero chin/back clipping!
+    camFrom: [0.85, 1.32, 2.75], camTo: [0.45, 1.38, 2.35],
+    lookFrom: [-0.65, 1.52, 0.15], lookTo: [-0.65, 1.58, 0.15],
+    fovFrom: 64, fovTo: 58, rollDeg: -2.0, punchZoom: true, aperture: 0.0012, maxblur: 0.007,
+    heroPos: [-0.65, 0.0, 0.15], heroRotY: 0.25,
     heroPose: "idle", customPose: "reach_ceiling_high", heroExpr: "panic_wavy", holdPhone: true,
   },
   {
@@ -245,15 +245,12 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     id: "12_delivery_rider_stranded",
     startSec: 27.60, endSec: 31.98,
     set: "setB", mood: "chaos_overcast",
-    // Clean open street lane (z=-0.25 -> -0.75, ZERO pole/NPC clipping!) with stranded rider staring confused at dead phone beside bike!
-    camFrom: [-2.95, 1.68, -0.15], camTo: [-3.55, 1.64, -0.68],
-    lookFrom: [-4.65, 1.28, -2.35], lookTo: [-4.65, 1.30, -2.35],
-    fovFrom: 58, fovTo: 50, aperture: 0.0012, maxblur: 0.007,
-    heroPos: [-4.95, 0.18, -2.75], heroRotY: 0.45,
+    // Hero stands cleanly to the left of the bike (ZERO bike/rider clipping, ZERO duplicate rider!)
+    camFrom: [-2.65, 1.72, -0.35], camTo: [-3.15, 1.68, -0.85],
+    lookFrom: [-5.15, 1.28, -2.75], lookTo: [-5.15, 1.30, -2.75],
+    fovFrom: 60, fovTo: 54, aperture: 0.0012, maxblur: 0.007,
+    heroPos: [-5.65, 0.18, -3.55], heroRotY: 0.45,
     heroPose: "panic_spin_scan", heroExpr: "worried", heroVfx: "gps_lost", holdPhone: true,
-    extras: [
-      { slot: 0, pos: [-4.15, 0.18, -2.65], rotY: -0.45, shirtColor: "#f59e0b", skinColor: "#f1d7bf", pose: "stranded_phone", expr: "shocked" },
-    ],
   },
   {
     id: "13_cafe_walk_and_tap",
@@ -304,10 +301,10 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     id: "17_cash_only_sign",
     startSec: 40.70, endSec: 43.80,
     set: "setB", mood: "chaos_overcast",
-    // Clean front of CASH ONLY sign at z=-4.15 (strictly behind walker lane -> ZERO black head wipe!)
-    camFrom: [-11.45, 2.02, -3.85], camTo: [-11.50, 2.02, -4.45],
-    lookFrom: [-11.55, 1.90, -5.94], lookTo: [-11.55, 1.92, -5.94],
-    fovFrom: 56, fovTo: 48, punchZoom: true, aperture: 0.0012, maxblur: 0.007,
+    // Wider framing so entire "CASH ONLY / NO CARDS / NO WIFI" sign fits edge-to-edge (ZERO cropped letters, ZERO walker!)
+    camFrom: [-11.48, 2.02, -3.55], camTo: [-11.52, 2.02, -3.95],
+    lookFrom: [-11.55, 1.92, -5.94], lookTo: [-11.55, 1.92, -5.94],
+    fovFrom: 68, fovTo: 62, punchZoom: true, aperture: 0.0010, maxblur: 0.006,
     heroPos: [-9.85, 0.18, -4.85], heroRotY: -0.45,
     heroPose: "shrug", heroExpr: "worried", holdPhone: false,
   },
@@ -315,13 +312,13 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     id: "18_atm_goes_blank",
     startSec: 43.80, endSec: 46.32,
     set: "setB", mood: "chaos_overcast",
-    camFrom: [1.02, 1.74, -4.52], camTo: [0.96, 1.72, -4.72],
+    camFrom: [1.02, 1.74, -4.45], camTo: [0.96, 1.72, -4.62],
     lookFrom: [0.92, 1.60, -5.64], lookTo: [0.92, 1.62, -5.64],
-    fovFrom: 76, fovTo: 68, rollDeg: -1.8, flash: 0.18, aperture: 0.0010, maxblur: 0.006,
+    fovFrom: 82, fovTo: 76, rollDeg: -1.6, flash: 0.18, aperture: 0.0008, maxblur: 0.005,
     heroPos: [2.35, 0.18, -3.65], heroRotY: -2.1,
     heroPose: "phone_glow", heroExpr: "shocked", holdPhone: true,
-    // Green CONNECTING -> BLACK POWER-OFF BLANK SCREEN right on "go blank"!
-    setTimeMap: { fromStart: 43.80, fromEnd: 46.32, toStart: 79.40, toEnd: 80.16 },
+    // Green CONNECTING (43.8-44.8s) -> POWER-OFF BLACK BLANK SCREEN right on "go blank" (44.8-46.3s)!
+    setTimeMap: { fromStart: 43.80, fromEnd: 46.32, toStart: 79.82, toEnd: 80.14 },
   },
 
   // ================= ACT 2A: DAY 1 — THE REAL SHOCK (46.32 - 67.94s) =================
@@ -412,11 +409,11 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     id: "26_bus_ride_envelope",
     startSec: 62.86, endSec: 65.40,
     set: "setC", mood: "sunny_day",
-    // INSIDE the moving bus (`insideBus: true` applies bus bounce cleanly!)
-    camFrom: [0.05, 1.88, 3.35], camTo: [-0.25, 1.80, 2.55],
-    lookFrom: [0.05, 1.38, -0.35], lookTo: [0.05, 1.40, -0.35],
+    // Centered cleanly in bus aisle (`x=-0.08, rotY=0.10`) so envelope NEVER clips into right seatback!
+    camFrom: [0.02, 1.88, 3.35], camTo: [-0.22, 1.80, 2.55],
+    lookFrom: [-0.04, 1.38, -0.35], lookTo: [-0.04, 1.40, -0.35],
     fovFrom: 62, fovTo: 56, aperture: 0.0012, maxblur: 0.007,
-    heroPos: [0.05, 0.0, -0.25], heroRotY: 0.28,
+    heroPos: [-0.08, 0.0, -0.25], heroRotY: 0.10,
     heroPose: "cash_envelope", extraProp: "envelope", heroExpr: "exhausted", holdPhone: false,
     insideBus: true,
   },
@@ -440,11 +437,11 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     startSec: 67.94, endSec: 71.22,
     set: "setB", mood: "sunny_day",
     fadeInSec: 0.30, flash: 0.20,
-    // Clean sidewalk east of stoop (x=7.2..8.2) -> ZERO green-shirt pedestrian occlusion!
-    camFrom: [9.45, 1.92, -2.25], camTo: [8.85, 1.82, -2.85],
-    lookFrom: [7.65, 1.32, -4.55], lookTo: [6.85, 1.36, -4.55],
-    fovFrom: 60, fovTo: 54, aperture: 0.0008, maxblur: 0.005,
-    heroPos: [8.35, 0.18, -4.55], heroToPos: [6.75, 0.18, -4.55], heroRotY: -1.45,
+    // Camera strictly NORTH of z=-3.35 walker lane & clear of trees (x=10.2..11.8)!
+    camFrom: [11.65, 1.76, -3.48], camTo: [10.65, 1.74, -3.56],
+    lookFrom: [11.45, 1.34, -4.95], lookTo: [10.25, 1.36, -4.95],
+    fovFrom: 64, fovTo: 58, aperture: 0.0008, maxblur: 0.005,
+    heroPos: [11.65, 0.18, -4.95], heroToPos: [10.20, 0.18, -4.95], heroRotY: -1.45,
     heroPose: "walk", heroExpr: "thinking", holdPhone: false,
     setTimeMap: { fromStart: 67.94, fromEnd: 71.22, toStart: 120, toEnd: 124 },
   },
@@ -452,12 +449,12 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     id: "29_mom_phone_number_clear",
     startSec: 71.22, endSec: 73.40,
     set: "setB", mood: "sunny_day",
-    // 100% clear of green pedestrian! Hero faces camera scratching head confused + card cleanly ABOVE head!
-    camFrom: [7.85, 1.76, -2.45], camTo: [7.55, 1.74, -2.85],
-    lookFrom: [6.85, 1.72, -4.55], lookTo: [6.85, 1.74, -4.55],
-    fovFrom: 58, fovTo: 54, aperture: 0.0018, maxblur: 0.010,
-    heroPos: [6.85, 0.18, -4.55], heroRotY: 0.38,
-    heroPose: "shrug", heroExpr: "worried", holdPhone: true,
+    // Strictly NORTH of z=-3.35 walker lane -> ZERO passing pedestrian! Clean phone_glow grip!
+    camFrom: [10.65, 1.74, -3.48], camTo: [10.45, 1.72, -3.65],
+    lookFrom: [10.20, 1.70, -4.95], lookTo: [10.20, 1.72, -4.95],
+    fovFrom: 62, fovTo: 58, aperture: 0.0016, maxblur: 0.009,
+    heroPos: [10.20, 0.18, -4.95], heroRotY: 0.28,
+    heroPose: "phone_glow", heroExpr: "worried", holdPhone: true,
     card: "no_mom_number",
   },
   {
@@ -537,23 +534,23 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     startSec: 92.94, endSec: 98.20,
     set: "setB", mood: "sunny_day",
     fadeInSec: 0.40, flash: 0.18,
-    // "Fast-forward one year. Life got slower, harder, and way less convenient." -> Hero walking steadily carrying physical book & envelope!
-    camFrom: [11.2, 1.88, -1.85], camTo: [8.8, 1.78, -2.15],
-    lookFrom: [10.4, 1.32, -4.45], lookTo: [8.0, 1.36, -4.45],
-    fovFrom: 60, fovTo: 54, aperture: 0.0010, maxblur: 0.006,
-    heroPos: [10.8, 0.18, -4.45], heroToPos: [7.8, 0.18, -4.45], heroRotY: -1.55,
+    // Camera strictly NORTH of z=-3.35 walker lane & clear of brown tree trunk!
+    camFrom: [11.85, 1.76, -3.48], camTo: [10.35, 1.74, -3.56],
+    lookFrom: [11.65, 1.32, -5.05], lookTo: [10.15, 1.34, -5.05],
+    fovFrom: 64, fovTo: 58, aperture: 0.0010, maxblur: 0.006,
+    heroPos: [11.85, 0.18, -5.05], heroToPos: [10.05, 0.18, -5.05], heroRotY: -1.55,
     heroPose: "walk", extraProp: "book", heroExpr: "relieved", holdPhone: false,
   },
   {
     id: "37_no_2am_doomscrolling_sleep",
     startSec: 98.20, endSec: 101.40,
     set: "setA", mood: "warm_night",
-    // "Yet nobody lies awake at two in the morning doomscrolling." -> Hero peacefully sleeping/resting on bed with eyes closed & phone off!
-    camFrom: [0.25, 1.75, 1.45], camTo: [-0.12, 1.66, 1.05],
-    lookFrom: [-1.58, 1.48, -0.75], lookTo: [-1.58, 1.50, -0.75],
-    fovFrom: 56, fovTo: 50, aperture: 0.0022, maxblur: 0.012,
-    heroPos: [-1.58, 0.0, -0.75], heroRotY: 1.15,
-    heroPose: "sit_bed_scroll", customPose: "sleep_bed_peaceful", heroExpr: "relieved", holdPhone: false,
+    // Hero ACTUALLY LYING DOWN ASLEEP ON THE BED (mattress y=0.72) with eyes gently closed!
+    camFrom: [-0.35, 2.25, 0.65], camTo: [-0.75, 2.08, 0.25],
+    lookFrom: [-2.65, 1.05, -1.25], lookTo: [-2.65, 1.02, -1.25],
+    fovFrom: 56, fovTo: 50, aperture: 0.0020, maxblur: 0.011,
+    heroPos: [-2.75, 0.72, -1.85], heroRotY: 0.0,
+    heroPose: "idle", customPose: "sleep_bed_peaceful", heroExpr: "relieved", holdPhone: false,
     card: "sleep_2am",
   },
   {
@@ -641,7 +638,7 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     lookFrom: [-0.45, 1.32, -0.35], lookTo: [-0.45, 1.34, -0.35],
     fovFrom: 52, fovTo: 48, aperture: 0.0024, maxblur: 0.012,
     heroPos: [-0.45, 0.0, -0.35], heroRotY: 0.12,
-    heroPose: "shrug", heroExpr: "smug", heroVfx: "gold_question", heroTalk: true, holdPhone: true,
+    heroPose: "phone_glow", heroExpr: "smug", heroVfx: "gold_question", heroTalk: true, holdPhone: true,
   },
   {
     id: "45_final_choice_poll",
@@ -651,7 +648,7 @@ export const EP2_SHORT_SHOTS: ShortShot[] = [
     lookFrom: [-0.45, 1.18, -0.35], lookTo: [-0.45, 1.20, -0.35],
     fovFrom: 58, fovTo: 54, flash: 0.12, aperture: 0.0020, maxblur: 0.011,
     heroPos: [-0.45, 0.0, -0.35], heroRotY: 0.08,
-    heroPose: "shrug", heroExpr: "smug", heroTalk: true, holdPhone: true,
+    heroPose: "phone_glow", heroExpr: "smug", heroTalk: true, holdPhone: true,
     card: "final_poll",
   },
 ];
