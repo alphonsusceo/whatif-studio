@@ -1,0 +1,86 @@
+name: 24/7 Auto 2D Explainer Pipeline
+
+on:
+  schedule:
+    # Runs automatically every day at 06:00 UTC (07:00 WAT) — zero approval needed
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      topic_override:
+        description: 'Optional topic override (leave blank for auto-research)'
+        required: false
+        default: ''
+      target_minutes:
+        description: 'Target video length in minutes (5 to 14)'
+        required: false
+        default: '8'
+      dry_run:
+        description: 'Short ~35s dry-run test (true/false)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-deliver:
+    # One-toggle pause switch: set repo variable PAUSE_AUTOMATION = true to pause anytime
+    if: vars.PAUSE_AUTOMATION != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r automation/requirements.txt
+
+      - name: Run 24/7 Zero-Approval Explainer Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          GDRIVE_FOLDER_ID: ${{ vars.GDRIVE_FOLDER_ID || '118j2HbsD7FDDiXsBXoi6N9jFHwzXGv4y' }}
+          TTS_VOICE: ${{ vars.TTS_VOICE || 'en-US-AndrewNeural' }}
+        run: |
+          ARGS="--target-minutes ${{ inputs.target_minutes || '8' }}"
+          if [ -n "${{ inputs.topic_override }}" ]; then
+            ARGS="$ARGS --topic \"${{ inputs.topic_override }}\""
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          eval python3 automation/run_pipeline.py $ARGS
+
+      - name: Upload rendered deliverables as GitHub Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 2d-explainer-${{ github.run_number }}
+          path: |
+            automation/output/**/*.mp4
+            automation/output/**/contact_sheet.jpg
+            automation/output/**/*_metadata.json
+          retention-days: 14
+
+      - name: Commit updated published_topics.json
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "whatif-studio-bot"
+          git config user.email "bot@whatif-studio.local"
+          git add automation/state/published_topics.json
+          git diff --cached --quiet || git commit -m "chore(auto): record published 2D explainer topic [skip ci]"
+          git push
