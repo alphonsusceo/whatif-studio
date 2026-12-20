@@ -6,6 +6,8 @@ import { Ep1Cinema20s } from "./scenes/Ep1Cinema20s";
 import { Ep1Cinema20to40s } from "./scenes/Ep1Cinema20to40s";
 import { Ep1Cinema40to75s } from "./scenes/Ep1Cinema40to75s";
 import { Ep2NoInternetAct } from "./scenes/Ep2NoInternetAct";
+import { Ep2NoInternetShort } from "./scenes/Ep2NoInternetShort";
+import { EP2_SHORT_FRAMES } from "./projects/ep2-no-internet/shortCaptions";
 import { EP2_ACT_SPLITS, EP2_TOTAL_FRAMES } from "./projects/ep2-no-internet/ep2DirectorTimeline";
 
 const FPS = 30;
@@ -17,6 +19,19 @@ const act34Frames = Math.ceil((EP2_ACT_SPLITS.act34End - EP2_ACT_SPLITS.act34Sta
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* ================================================================
+          EPISODE 2 (9:16 VIRAL SHORT — 2:07.6 | 720x1280 @ 30fps)
+          "What If the Internet Permanently Shut Down Tomorrow?"
+         ================================================================ */}
+      <Composition
+        id="Ep2NoInternetShort"
+        component={Ep2NoInternetShort}
+        durationInFrames={EP2_SHORT_FRAMES}
+        fps={FPS}
+        width={720}
+        height={1280}
+      />
+
       {/* ================================================================
           EPISODE 2 (16:9 LONG-FORM 8-MIN FILM): "What If the Internet Permanently Shut Down Tomorrow?"
           Render in 4 clean Acts (or Ep2FullFilm) at 1280x720 @ 30fps!

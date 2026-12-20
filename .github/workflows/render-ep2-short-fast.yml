@@ -1,0 +1,108 @@
+name: Render Episode 2 — 9:16 Short Fast (6-Way Parallel + Audio)
+
+on:
+  workflow_dispatch:
+    inputs:
+      crf:
+        description: "H.264 quality (18 = crisp YouTube/TikTok HD, 20 = faster)"
+        required: false
+        default: "18"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/scenes/Ep2NoInternetShort.tsx"
+      - "src/projects/ep2-no-internet/ep2ShortTimeline.ts"
+      - "src/projects/ep2-no-internet/shortCaptions.ts"
+      - "public/ep2-short-mix.wav"
+      - ".github/workflows/render-ep2-short-fast.yml"
+
+jobs:
+  render-short-chunks:
+    name: Render 9:16 Short Chunk ${{ matrix.chunk.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+          - { id: "1", frames: "0-637" }
+          - { id: "2", frames: "638-1275" }
+          - { id: "3", frames: "1276-1913" }
+          - { id: "4", frames: "1914-2551" }
+          - { id: "5", frames: "2552-3189" }
+          - { id: "6", frames: "3190-3827" }
+    steps:
+      - name: Checkout whatif-studio
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Render Ep2NoInternetShort frames ${{ matrix.chunk.frames }}
+        run: |
+          START=$(date +%s)
+          npx remotion render src/index.ts Ep2NoInternetShort "short-chunk-${{ matrix.chunk.id }}.mp4" \
+            --frames=${{ matrix.chunk.frames }} \
+            --gl=swangle \
+            --concurrency=4 \
+            --crf=${{ inputs.crf || '18' }} \
+            --muted \
+            --timeout=180000
+          END=$(date +%s)
+          echo "Rendered chunk ${{ matrix.chunk.id }} in $((END - START)) seconds!"
+
+      - name: Upload chunk ${{ matrix.chunk.id }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-chunk-${{ matrix.chunk.id }}
+          path: short-chunk-${{ matrix.chunk.id }}.mp4
+          retention-days: 3
+
+  stitch-short:
+    name: Stitch Ep2NoInternetShort-9x16.mp4 (with Audio)
+    needs: render-short-chunks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audio master
+        uses: actions/checkout@v4
+
+      - name: Download Short chunks
+        uses: actions/download-artifact@v4
+        with:
+          path: chunks
+
+      - name: Stitch 9:16 Short + Master Audio (FFmpeg)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          cat << 'EOF' > concat.txt
+          file 'chunks/short-chunk-1/short-chunk-1.mp4'
+          file 'chunks/short-chunk-2/short-chunk-2.mp4'
+          file 'chunks/short-chunk-3/short-chunk-3.mp4'
+          file 'chunks/short-chunk-4/short-chunk-4.mp4'
+          file 'chunks/short-chunk-5/short-chunk-5.mp4'
+          file 'chunks/short-chunk-6/short-chunk-6.mp4'
+          EOF
+
+          ffmpeg -y -f concat -safe 0 -i concat.txt \
+            -i public/ep2-short-mix.wav \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy -c:a aac -b:a 192k \
+            -t 127.60 -movflags +faststart \
+            Ep2NoInternetShort-9x16.mp4
+
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_name,width,height,r_frame_rate \
+            -of default=noprint_wrappers=1 Ep2NoInternetShort-9x16.mp4
+
+      - name: Upload Ep2NoInternetShort-9x16.mp4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ep2NoInternetShort-9x16
+          path: Ep2NoInternetShort-9x16.mp4
+          retention-days: 14
