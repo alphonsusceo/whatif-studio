@@ -37,6 +37,14 @@
       "qa": "SCORE: 95/100  [STUDIO READY]",
       "created_at": "2026-12-23T06:51:24Z",
       "status": "published"
+    },
+    {
+      "slug": "how-do-banks-actually-make-money",
+      "title": "How Do Banks Actually Make Money?",
+      "duration_s": 151.8,
+      "qa": "SCORE: 85/100  [STUDIO READY]",
+      "created_at": "2026-12-24T06:51:06Z",
+      "status": "published"
     }
   ]
 }
