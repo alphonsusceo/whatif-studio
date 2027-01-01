@@ -101,6 +101,14 @@
       "qa": "SCORE: 95/100  [STUDIO READY]",
       "created_at": "2026-12-31T06:56:33Z",
       "status": "published"
+    },
+    {
+      "slug": "what-if-humans-stopped-wearing-clothes",
+      "title": "What If Humans Stopped Wearing Clothes?",
+      "duration_s": 166.2,
+      "qa": "SCORE: 95/100  [STUDIO READY]",
+      "created_at": "2027-01-01T06:58:43Z",
+      "status": "published"
     }
   ]
 }
